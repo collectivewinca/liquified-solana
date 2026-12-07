@@ -3,6 +3,7 @@ import { optionalLlmRuleReasons } from "./llm";
 import { resolvePair, type ResolvedPair } from "./mapping";
 import { liquidityScore, orderbookDepthUsd } from "./orderbook";
 import { alignedYesProbability, crossVenueSpread, normalizePricing } from "./prices";
+import { sortReasonsBySeverity } from "./reasons";
 import { loadRegistryEntries } from "./registry";
 import { compareVenueRules } from "./rules";
 import { canonicalJson, evidenceHash, sha256Hex } from "./hash";
@@ -10,7 +11,7 @@ import { readAttestations, readVerdictCache, writeVerdictCache } from "./state";
 import type { CanonicalEvidence, GuardVerdict, RegistryEntry, Venue, VenueSnapshot } from "./types";
 
 const CACHE_TTL_MS = Number(process.env.VERDICT_CACHE_TTL_MS || 10 * 60 * 1000);
-const RULE_ENGINE_VERSION = "2026-12-07.rules-v2";
+const RULE_ENGINE_VERSION = "2026-12-07.rules-v3";
 
 type MemoryCache = {
   generatedAtMs: number;
@@ -96,7 +97,7 @@ async function verdictForEntry(client: JupiterClient, entry: RegistryEntry): Pro
 
   const comparison = compareVenueRules(kalshi, polymarket);
   const llmReasons = kalshi.rules && polymarket.rules ? await optionalLlmRuleReasons(kalshi.rules, polymarket.rules) : [];
-  const reasons = [...dataReasons, ...missingPriceReasons, ...comparison.reasons, ...llmReasons];
+  const reasons = sortReasonsBySeverity([...dataReasons, ...missingPriceReasons, ...comparison.reasons, ...llmReasons]);
   const hasNoData = dataReasons.length > 0 || missingPriceReasons.length > 0;
   const verdict = hasNoData || comparison.verdict === "REFUSE" || llmReasons.length > 0 ? "REFUSE" : "ROUTE";
   const dataStatus = dataReasons.length > 0 ? "unresolved" : missingPriceReasons.length > 0 ? "partial" : "ok";

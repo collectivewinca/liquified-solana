@@ -46,6 +46,35 @@ describe("deterministic rule checks", () => {
     expect(result.reasons).toEqual([]);
   });
 
+  it("does not read a 1m candle interval as a million-dollar threshold", () => {
+    expect(extractCurrencyThresholds('Binance chart settings on "1m" for one-minute candles')).toEqual([]);
+  });
+
+  it.each([
+    ["liq_btc_150k_2026", "KXBTCMAXY-26DEC31-149999.99", "POLY-573656", "Above $149,999.99", "When will Bitcoin hit $150k?", "Bitcoin hit $150k by December 31, 2026"],
+    ["liq_btc_200k_2026", "KXBTCMAXY-26DEC31-199999.99", "POLY-701486", "Above $199,999.99", "When will Bitcoin hit $200k?", "Bitcoin hit $200k by December 31, 2026"],
+    ["liq_eth_4k_2026", "KXETHMAXY-27JAN01-4000.00", "POLY-701548", "Above $4,000", "Will Ethereum hit $4,000 in 2026?", "Ethereum hit $4,000 by December 31, 2026"],
+    ["liq_eth_5k_2026", "KXETHMAXY-27JAN01-5000.00", "POLY-701546", "Above $5,000", "Will Ethereum hit $5,000 in 2026?", "Ethereum hit $5,000 by December 31, 2026"]
+  ])("does not produce a false threshold mismatch for %s", (_id, marketId, polymarketMarketId, marketTitle, eventTitle, framing) => {
+    const kalshi = venue({
+      marketId,
+      marketTitle,
+      eventTitle: "How high will the asset get in 2026?",
+      registryFraming: framing,
+      rules: "If the asset price according to CF Benchmarks is above the titled strike before the deadline, the market resolves to Yes."
+    });
+    const polymarket = venue({
+      venue: "polymarket",
+      marketId: polymarketMarketId,
+      marketTitle: "by December 31, 2026",
+      eventTitle,
+      registryFraming: framing,
+      rules: 'Resolves Yes if any Binance one-minute candle reaches the titled price. Use chart settings on "1m" for one-minute candles.'
+    });
+    const result = compareVenueRules(kalshi, polymarket);
+    expect(result.reasons.some((reason) => reason.includes("THRESHOLD_MISMATCH"))).toBe(false);
+  });
+
   it("refuses the create-versus-hold Bitcoin reserve mirage", () => {
     const kalshi = venue({
       rules: "Resolves Yes if the administration takes action creating a formal government-held stockpile of Bitcoin before Jan 1, 2027.",
@@ -62,7 +91,8 @@ describe("deterministic rule checks", () => {
     });
     const result = compareVenueRules(kalshi, poly);
     expect(result.verdict).toBe("REFUSE");
-    expect(result.reasons.some((reason) => reason.includes("RESOLUTION_TRIGGER_MISMATCH"))).toBe(true);
+    expect(result.reasons[0]).toContain("MIRAGE_CREATE_VS_HOLD");
+    expect(result.reasons[0]).toMatch(/^CRITICAL: /);
   });
 
   it("refuses a BEA-only rule against a broader BEA-or-NBER rule", () => {

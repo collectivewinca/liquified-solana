@@ -49,14 +49,22 @@ export default async function VerdictDetailPage({ params }: PageProps) {
       <div className="stats">
         <div className="stat"><span>verdict</span><b className={verdict.verdict === "ROUTE" ? "" : ""}>{verdict.verdict}</b></div>
         <div className="stat"><span>confidence</span><b>{Math.round(verdict.confidence * 100)}%</b></div>
-        <div className="stat"><span>spread</span><b>{formatSpread(verdict.spread)}</b></div>
+        <div className="stat"><span>spread</span><b className="small">{verdict.verdict === "REFUSE" ? "spread not comparable" : formatSpread(verdict.spread)}</b></div>
         <div className="stat"><span>liquidity score</span><b>{verdict.liquidityScore ?? 0}/100</b></div>
       </div>
 
       <section className="panel panel-pad" style={{ marginBottom: "1rem" }}>
         <h2>Decision reasons</h2>
         <ol className="reasons">
-          {verdict.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+          {verdict.reasons.map((reason) => {
+            const match = reason.match(/^(CRITICAL|HIGH|MEDIUM|LOW):\s*(.*)$/);
+            const severity = (match?.[1] || "medium").toLowerCase();
+            return (
+              <li key={reason}>
+                <span className={`severity severity-${severity}`}>{severity}</span> {match?.[2] ?? reason}
+              </li>
+            );
+          })}
         </ol>
         <h3>Evidence hash</h3>
         <p className="mono">{verdict.evidenceHash}</p>

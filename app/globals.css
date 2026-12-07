@@ -61,6 +61,25 @@ tr:last-child td { border-bottom: 0; }
 }
 .badge-route { background: rgb(82 212 147 / 0.15); color: var(--route); }
 .badge-refuse { background: rgb(255 123 114 / 0.13); color: var(--refuse); }
+.badge-fixture { background: rgb(157 200 255 / 0.15); color: #9dc8ff; }
+.fixture-panel { margin-bottom: 1rem; border-color: rgb(157 200 255 / 0.35); }
+.fixture-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.fixture-heading h2 { margin-top: 0.45rem; }
+.fixture-stats { margin: 1rem 0; }
+.fixture-matches { color: var(--muted); margin: 0 0 1rem 1.2rem; padding: 0; }
+.severity {
+  display: inline-block;
+  min-width: 4.8rem;
+  margin-right: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.severity-critical { color: var(--refuse); }
+.severity-high { color: #ffd36f; }
+.severity-medium { color: #9dc8ff; }
+.severity-low { color: var(--muted); }
 .muted { color: var(--muted); }
 .small { font-size: 0.82rem; }
 .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }

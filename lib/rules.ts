@@ -1,16 +1,16 @@
+import { sortReasonsBySeverity } from "./reasons";
 import type { ComparisonResult, VenueSnapshot } from "./types";
 
 const SOURCE_PATTERNS: Array<[string, RegExp]> = [
-  ["CF Benchmarks", /\bcf\b|cf benchmarks|cf bitcoin real-time index|brti/i],
-  ["Binance", /\bbinance\b/i],
-  ["Coinbase", /\bcoinbase\b/i],
-  ["Chainlink", /\bchainlink\b/i],
-  ["BEA", /\bbea\b|bureau of economic analysis/i],
-  ["NBER", /\bnber\b|national bureau of economic research/i],
-  ["Federal Reserve", /federal reserve|fomc\b/i],
-  ["certified election results", /certified|inaugurat/i],
-  ["news-network call", /associated press|\bap\b|major networks|news networks/i],
-  ["official US government", /white house|treasury|official us|u\.s\. government|executive order/i]
+  ["CF Benchmarks", /\bCF Benchmarks\b|\bCF Bitcoin Real-Time Index\b|\bBRTI\b/i],
+  ["Binance", /\bBinance\b/i],
+  ["Coinbase", /\bCoinbase\b/i],
+  ["Chainlink", /\bChainlink\b/i],
+  ["BEA", /\bBEA\b|\bBureau of Economic Analysis\b/i],
+  ["NBER", /\bNBER\b|\bNational Bureau of Economic Research\b/i],
+  ["certified election results", /\bcertified election results?\b|\binauguration\b/i],
+  ["news-network call", /\bAssociated Press\b|\bAP\b|\bmajor news networks\b/i],
+  ["official US government", /\bWhite House\b|\bUS Treasury\b|\bofficial US government\b|\bexecutive order\b/i]
 ];
 
 const UNDERLYING_PATTERNS: Array<[string, RegExp]> = [
@@ -27,25 +27,44 @@ function corpus(venue: VenueSnapshot): string {
   return [venue.registryFraming, venue.registryResolution, venue.marketTitle].filter(Boolean).join("\n");
 }
 
+function addThreshold(values: Set<number>, rawText: string, suffixText: string | undefined) {
+  const raw = Number(rawText.replaceAll(",", ""));
+  if (!Number.isFinite(raw)) return;
+  const suffix = (suffixText || "").toLowerCase();
+  const multiplier = suffix === "k" ? 1_000 : suffix === "m" ? 1_000_000 : 1;
+  const value = raw * multiplier;
+  if (value >= 100 && value < 100_000_000) values.add(Math.round(value * 100) / 100);
+}
+
+function hasPriceContext(text: string, start: number, end: number): boolean {
+  const before = text.slice(Math.max(0, start - 40), start);
+  const after = text.slice(end, end + 28);
+  if (/\b(?:minute|candle|chart|hour|day|week|month|year)\b/i.test(after)) return false;
+  const priceLead = /(?:above|over|reach(?:es)?|hit(?:s)?|cross(?:es)?|threshold(?: of)?|strike(?: of)?|price(?: level)?(?: of)?|at least|greater than|less than|below|under)\b/i;
+  return priceLead.test(before) || /^\s*(?:threshold|strike|price|level|mark)\b/i.test(after);
+}
+
 export function extractCurrencyThresholds(text: string): number[] {
   const values = new Set<number>();
-  const patterns = [
-    /\$\s*(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?/g,
-    /(?:above|over|reach(?:es)?|hit|threshold(?: of)?|price(?: level)?(?: of)?)\s+(?:the\s+)?(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?/gi,
-    /\b(\d+(?:\.\d+)?)\s*([kKmM])\b/gi
-  ];
-  for (const pattern of patterns) {
-    for (const match of text.matchAll(pattern)) {
-      const raw = Number(match[1].replaceAll(",", ""));
-      if (!Number.isFinite(raw)) continue;
-      const suffix = (match[2] || "").toLowerCase();
-      const multiplier = suffix === "k" ? 1_000 : suffix === "m" ? 1_000_000 : 1;
-      const value = raw * multiplier;
-      if (value < 100) continue;
-      if (value >= 100 && value < 100_000_000) values.add(Math.round(value * 100) / 100);
-    }
+  for (const match of text.matchAll(/\$\s*(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?/g)) {
+    addThreshold(values, match[1], match[2]);
+  }
+  for (const match of text.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s*([kKmM])\b/g)) {
+    const end = (match.index ?? 0) + match[0].length;
+    if (hasPriceContext(text, match.index ?? 0, end)) addThreshold(values, match[1], match[2]);
   }
   return [...values].sort((a, b) => a - b);
+}
+
+export function extractVenueThresholds(venue: VenueSnapshot, text: string): number[] {
+  const structured = new Set<number>();
+  const strike = venue.venue === "kalshi" ? venue.marketId?.match(/-(\d+(?:\.\d+)?)$/) : null;
+  if (strike) addThreshold(structured, strike[1], undefined);
+  for (const value of extractCurrencyThresholds([venue.marketTitle, venue.eventTitle, venue.registryFraming].filter(Boolean).join("\n"))) {
+    structured.add(value);
+  }
+  if (structured.size) return [...structured].sort((a, b) => a - b);
+  return extractCurrencyThresholds(text);
 }
 
 function numbersOverlap(a: number[], b: number[]): boolean | null {
@@ -86,7 +105,7 @@ function semanticMismatchReasons(kText: string, pText: string): string[] {
   const holding = /\bholds?\b|\bholding\b|in its reserves/i;
   if (creation.test(kText) && holding.test(pText) && /bitcoin reserve|stockpile|reserves/i.test(kText + pText)) {
     reasons.push(
-      "RESOLUTION_TRIGGER_MISMATCH: Kalshi requires creation of a formal government-held Bitcoin stockpile; Polymarket uses government holding of qualifying Bitcoin."
+      "MIRAGE_CREATE_VS_HOLD: Kalshi requires creation of a formal government-held Bitcoin stockpile; Polymarket uses government holding of qualifying Bitcoin."
     );
   }
 
@@ -113,8 +132,8 @@ export function compareVenueRules(kalshi: VenueSnapshot, polymarket: VenueSnapsh
   const pText = corpus(polymarket);
   const reasons: string[] = [];
 
-  const kThresholds = extractCurrencyThresholds(kText);
-  const pThresholds = extractCurrencyThresholds(pText);
+  const kThresholds = extractVenueThresholds(kalshi, kText);
+  const pThresholds = extractVenueThresholds(polymarket, pText);
   const threshold = numbersOverlap(kThresholds, pThresholds);
   if (threshold === false) {
     reasons.push(
@@ -163,7 +182,7 @@ export function compareVenueRules(kalshi: VenueSnapshot, polymarket: VenueSnapsh
   return {
     verdict: refuse ? "REFUSE" : "ROUTE",
     confidence: Number(confidence.toFixed(2)),
-    reasons,
+    reasons: sortReasonsBySeverity(reasons),
     checks: {
       threshold,
       closeDate,

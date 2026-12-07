@@ -49,6 +49,8 @@ npm run build
 PORT=8080 npm start
 ```
 
+`npm start` runs `npm run warm-cache` before binding the HTTP port, so the first accepted `/api/verdicts` request can use the disk cache instead of waiting for live Jupiter reads. The server also starts a non-blocking warm-up when it boots.
+
 For a simple systemd unit:
 
 ```ini

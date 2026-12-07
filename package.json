@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start -p ${PORT:-3000}",
+    "start": "npm run warm-cache; next start -p ${PORT:-3000}",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "attest": "tsx scripts/attest.ts"
+    "attest": "tsx scripts/attest.ts",
+    "warm-cache": "tsx scripts/warm-cache.ts"
   },
   "dependencies": {
     "@solana/web3.js": "1.99.0",
