@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-07T06:35:00.000Z",
+  "source": "Jupiter Prediction API unauthenticated event search and event detail reads",
+  "mappings": {
+    "liq_btc_100k_2026": {
+      "kalshiEventId": "KXBTCMAXY-26DEC31",
+      "kalshiMarketId": "KXBTCMAXY-26DEC31-99999.99",
+      "polymarketEventId": "POLY-881583",
+      "polymarketMarketId": "POLY-3748314"
+    },
+    "liq_btc_150k_2026": {
+      "kalshiEventId": "KXBTCMAXY-26DEC31",
+      "kalshiMarketId": "KXBTCMAXY-26DEC31-149999.99",
+      "polymarketEventId": "POLY-36173",
+      "polymarketMarketId": "POLY-573656"
+    },
+    "liq_btc_200k_2026": {
+      "kalshiEventId": "KXBTCMAXY-26DEC31",
+      "kalshiMarketId": "KXBTCMAXY-26DEC31-199999.99",
+      "polymarketEventId": "POLY-89502",
+      "polymarketMarketId": "POLY-701486"
+    },
+    "liq_eth_4k_2026": {
+      "kalshiEventId": "KXETHMAXY-27JAN01",
+      "kalshiMarketId": "KXETHMAXY-27JAN01-4000.00",
+      "polymarketEventId": "POLY-89519",
+      "polymarketMarketId": "POLY-701548"
+    },
+    "liq_eth_5k_2026": {
+      "kalshiEventId": "KXETHMAXY-27JAN01",
+      "kalshiMarketId": "KXETHMAXY-27JAN01-5000.00",
+      "polymarketEventId": "POLY-89519",
+      "polymarketMarketId": "POLY-701546"
+    },
+    "liq_election_2028_vance": {
+      "kalshiEventId": "KXPRESPERSON-28",
+      "kalshiMarketId": "KXPRESPERSON-28-JVAN",
+      "polymarketEventId": "POLY-1410472",
+      "polymarketMarketId": "POLY-7121166"
+    },
+    "liq_election_2028_newsom": {
+      "kalshiEventId": "KXPRESPERSON-28",
+      "kalshiMarketId": "KXPRESPERSON-28-GNEWS",
+      "polymarketEventId": "POLY-1418653",
+      "polymarketMarketId": "POLY-7151894"
+    },
+    "liq_election_2028_aoc": {
+      "kalshiEventId": "KXPRESPERSON-28",
+      "kalshiMarketId": "KXPRESPERSON-28-AOCA",
+      "polymarketEventId": "POLY-1418651",
+      "polymarketMarketId": "POLY-7151885"
+    },
+    "liq_btc_reserve_2027": {
+      "kalshiEventId": "KXBTCRESERVE-27",
+      "kalshiMarketId": "KXBTCRESERVE-27-JAN01",
+      "polymarketEventId": "POLY-73040",
+      "polymarketMarketId": "POLY-665205"
+    },
+    "liq_fed_cut_2026": {
+      "kalshiEventId": null,
+      "kalshiMarketId": "KXRATECUT-26DEC31",
+      "polymarketEventId": "POLY-51456",
+      "polymarketMarketId": "POLY-616902"
+    },
+    "liq_us_recession_2026": {
+      "kalshiEventId": "KXRECSSNBER-26",
+      "kalshiMarketId": "KXRECSSNBER-26",
+      "polymarketEventId": "POLY-48802",
+      "polymarketMarketId": "POLY-609655"
+    }
+  }
+}

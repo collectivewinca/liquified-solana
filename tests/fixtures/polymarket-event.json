@@ -1,0 +1,37 @@
+{
+  "eventId": "POLY-999001",
+  "metadata": {
+    "slug": "when-will-testcoin-hit-100k",
+    "title": "When will Testcoin hit $100k?"
+  },
+  "markets": [
+    {
+      "marketId": "POLY-111",
+      "title": "by December 31, 2026",
+      "status": "open",
+      "closeTime": 1798779600,
+      "rulesPrimary": "Resolves Yes if the fictional Testcoin reference index prints at or above $100,000 before December 31, 2026.",
+      "pricing": {
+        "buyYesPriceUsd": 850000,
+        "sellYesPriceUsd": 840000,
+        "buyNoPriceUsd": 160000,
+        "sellNoPriceUsd": 150000,
+        "volume": 1000
+      }
+    },
+    {
+      "marketId": "POLY-112",
+      "title": "by December 31, 2027",
+      "status": "open",
+      "closeTime": 1830315600,
+      "rulesPrimary": "Resolves Yes if the fictional Testcoin reference index prints at or above $100,000 before December 31, 2027.",
+      "pricing": {
+        "buyYesPriceUsd": 900000,
+        "sellYesPriceUsd": 890000,
+        "buyNoPriceUsd": 110000,
+        "sellNoPriceUsd": 100000,
+        "volume": 2000
+      }
+    }
+  ]
+}

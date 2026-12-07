@@ -1,4 +1,6 @@
 # Changelog
 
 ## Unreleased
+
+- 2026-12-07: Built the Liquified Guard MVP: Next.js dashboard and verdict API, Jupiter adapter, canonical registry fallback, Jupiter ID mapping, deterministic rule comparison, spread/liquidity scoring, fixture-backed tests, devnet Memo attestation CLI, verification view, Linux deployment guide and Dockerfile.
 - 2026-12-07: Repository created for the Solana Perps & Prediction Markets hackathon.
