@@ -16,6 +16,7 @@ import type { AttestationInfo, GuardVerdict } from "./types";
 
 export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const DEFAULT_RPC = "https://api.devnet.solana.com";
+const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MEMO_PREFIX = "liquified-guard:v1:";
 
 export function solanaConnection(): Connection {
@@ -58,6 +59,13 @@ export function explorerTxUrl(signature: string): string {
   return `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
 }
 
+async function assertDevnetConnection(connection: Connection) {
+  const genesisHash = await connection.getGenesisHash();
+  if (genesisHash !== DEVNET_GENESIS_HASH) {
+    throw new Error("SOLANA_RPC_URL is not a Solana devnet RPC; attestation refused");
+  }
+}
+
 async function ensureDevnetBalance(connection: Connection, signer: Keypair, requiredCount: number) {
   if (!requiredCount) return;
   const balance = await connection.getBalance(signer.publicKey, "confirmed");
@@ -76,6 +84,7 @@ export async function attestVerdicts(verdicts: GuardVerdict[]): Promise<{ total:
   }
 
   const connection = solanaConnection();
+  await assertDevnetConnection(connection);
   const signer = await loadOrCreateSigner();
   await ensureDevnetBalance(connection, signer, missing.length);
 
