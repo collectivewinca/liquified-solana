@@ -2,7 +2,7 @@
 
 **11 of 11 live pairs refused, and here is why.**
 
-Demo URL: `<add deployment URL here>`
+Verdicts attested on devnet; demo https://ve-liqsol.exe.xyz/
 
 Liquified Guard checks whether a Kalshi event and a Polymarket event are really the same bet before anyone routes across them. It reads both venues through Jupiter's Solana Prediction API, compares deterministic rule features (threshold, close time, underlying, resolution source and side inversion), shows each venue's YES probability, cross-venue spread and visible depth, then returns **ROUTE** or **REFUSE** with exact reasons. Each verdict hash can be anchored in a Solana **devnet** Memo transaction.
 
