@@ -94,7 +94,8 @@ export async function attestVerdicts(verdicts: GuardVerdict[]): Promise<{ total:
     const info: AttestationInfo = {
       signature,
       explorerUrl: explorerTxUrl(signature),
-      attestedAt: new Date().toISOString()
+      attestedAt: new Date().toISOString(),
+      evidence: verdict.evidence
     };
     existing[verdict.evidenceHash] = info;
     results.push(info);
@@ -145,9 +146,23 @@ export async function verifySignature(signature: string, verdicts: GuardVerdict[
     verdictId: verdict.id,
     evidenceHash: verdict.evidenceHash,
     recomputedHash: evidenceHash(verdict.evidence),
-    verdict: verdict.verdict
+    verdict: verdict.verdict,
+    source: "current"
   }));
-  const matches = recomputed.filter((item) => memoHashes.includes(item.recomputedHash));
+  const attestations = await readAttestations();
+  const historical = Object.values(attestations)
+    .filter((item) => item.signature === signature && item.evidence)
+    .map((item) => ({
+      verdictId: item.evidence!.pairId,
+      evidenceHash: item.evidence ? evidenceHash(item.evidence) : "",
+      recomputedHash: item.evidence ? evidenceHash(item.evidence) : "",
+      verdict: item.evidence!.verdict,
+      source: "stored-attestation"
+    }));
+  const candidates = [...recomputed, ...historical].filter((item, index, all) =>
+    all.findIndex((other) => other.verdictId === item.verdictId && other.recomputedHash === item.recomputedHash) === index
+  );
+  const matches = candidates.filter((item) => memoHashes.includes(item.recomputedHash));
   return {
     signature,
     explorerUrl: explorerTxUrl(signature),

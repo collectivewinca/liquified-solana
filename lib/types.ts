@@ -112,6 +112,7 @@ export interface AttestationInfo {
   explorerUrl: string;
   slot?: number;
   attestedAt: string;
+  evidence?: CanonicalEvidence;
 }
 
 export interface GuardVerdict {
