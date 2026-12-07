@@ -281,7 +281,7 @@
     ],
     "mirage_reasons": [],
     "status": "LIVE",
-    "warning": "Different resolvers & strike definitions \u2014 prices are not comparable for arbitrage.",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
     "as_of": 1796624435,
     "reference_spot": {
       "source": "coinbase",
@@ -292,7 +292,7 @@
       "reference_only": true,
       "used_for_settlement": false,
       "used_for_arb": false,
-      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for arb or matching.",
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
       "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
     },
     "kalshi": null,
@@ -351,7 +351,7 @@
     ],
     "mirage_reasons": [],
     "status": "LIVE",
-    "warning": "Different resolvers & strike definitions \u2014 prices are not comparable for arbitrage.",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
     "as_of": 1796624435,
     "reference_spot": {
       "source": "coinbase",
@@ -362,7 +362,7 @@
       "reference_only": true,
       "used_for_settlement": false,
       "used_for_arb": false,
-      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for arb or matching.",
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
       "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
     },
     "kalshi": null,
@@ -421,7 +421,7 @@
     ],
     "mirage_reasons": [],
     "status": "LIVE",
-    "warning": "Different resolvers & strike definitions \u2014 prices are not comparable for arbitrage.",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
     "as_of": 1796624435,
     "reference_spot": {
       "source": "coinbase",
@@ -432,7 +432,7 @@
       "reference_only": true,
       "used_for_settlement": false,
       "used_for_arb": false,
-      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for arb or matching.",
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
       "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
     },
     "kalshi": null,
