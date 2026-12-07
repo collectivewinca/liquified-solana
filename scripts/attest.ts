@@ -1,8 +1,8 @@
-import { loadEnvFile } from "../lib/env";
+import { loadEnvFiles } from "../lib/env";
 import { getVerdicts } from "../lib/guard";
 import { attestVerdicts } from "../lib/solana";
 
-await loadEnvFile();
+await loadEnvFiles();
 const result = await getVerdicts({ refresh: true });
 const attestation = await attestVerdicts(result.verdicts);
 console.log(

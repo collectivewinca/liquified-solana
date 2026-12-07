@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npm run warm-cache; next start -p ${PORT:-3000}",
+    "start": "NODE_ENV=production npm run warm-cache; next start -p ${PORT:-3000}",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
