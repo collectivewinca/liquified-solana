@@ -38,10 +38,14 @@ export async function optionalLlmRuleReasons(kalshiRules: string, polymarketRule
     const content = body.choices?.[0]?.message?.content;
     if (!content) return [];
     const parsed = JSON.parse(content) as LlmMismatchResponse;
-    return (parsed.reasons ?? [])
+    if (parsed.mismatch === false) return [];
+    const reasons = (parsed.reasons ?? [])
       .filter((reason): reason is string => typeof reason === "string" && reason.trim().length > 0)
-      .slice(0, 5)
-      .map((reason) => `LLM_RULE_CHECK: ${reason}`);
+      .slice(0, 5);
+    if (!reasons.length && parsed.mismatch === true) {
+      return ["LLM_RULE_CHECK: Model detected a material rule mismatch without supplying a specific explanation."];
+    }
+    return reasons.map((reason) => `LLM_RULE_CHECK: ${reason}`);
   } catch {
     return [];
   }
