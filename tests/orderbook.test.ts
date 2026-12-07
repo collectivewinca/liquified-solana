@@ -8,6 +8,10 @@ describe("order book liquidity", () => {
     expect(orderbookDepthUsd(book as JupiterOrderbook)).toBe(159);
   });
 
+  it("treats fallback integer prices as cents", () => {
+    expect(orderbookDepthUsd({ yes: [[84, 100]], no: [[15, 200]] })).toBe(114);
+  });
+
   it("maps zero depth to zero and larger depth to a bounded score", () => {
     expect(liquidityScore(0)).toBe(0);
     expect(liquidityScore(159)).toBeGreaterThan(0);

@@ -5,10 +5,10 @@ function numeric(value: number | string | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-function depth(levels: OrderbookLevel[] | undefined, maxLevels = 8): number {
+function depth(levels: OrderbookLevel[] | undefined, priceDivisor: number, maxLevels = 8): number {
   if (!levels) return 0;
   return levels.slice(0, maxLevels).reduce((sum, [price, quantity]) => {
-    const p = numeric(price);
+    const p = numeric(price) / priceDivisor;
     const q = numeric(quantity);
     return sum + Math.max(0, p) * Math.max(0, q);
   }, 0);
@@ -16,9 +16,9 @@ function depth(levels: OrderbookLevel[] | undefined, maxLevels = 8): number {
 
 export function orderbookDepthUsd(book: JupiterOrderbook | null | undefined): number {
   if (!book) return 0;
-  const yesLevels = book.yes_dollars?.length ? book.yes_dollars : book.yes;
-  const noLevels = book.no_dollars?.length ? book.no_dollars : book.no;
-  return Number((depth(yesLevels) + depth(noLevels)).toFixed(2));
+  const yesDepth = book.yes_dollars?.length ? depth(book.yes_dollars, 1) : depth(book.yes, 100);
+  const noDepth = book.no_dollars?.length ? depth(book.no_dollars, 1) : depth(book.no, 100);
+  return Number((yesDepth + noDepth).toFixed(2));
 }
 
 export function liquidityScore(depthUsd: number): number {
