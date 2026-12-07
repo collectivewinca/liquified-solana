@@ -171,7 +171,7 @@ export function compareVenueRules(kalshi: VenueSnapshot, polymarket: VenueSnapsh
 
   const sideInversion = kalshi.sideInverted !== polymarket.sideInverted;
   const failedChecks = [threshold, closeDate, underlying, resolutionSource].filter((check) => check === false).length;
-  const semanticFailures = reasons.filter((reason) => reason.startsWith("RESOLUTION_") && reason !== undefined).length;
+  const semanticFailures = reasons.filter((reason) => reason.startsWith("RESOLUTION_") || reason.startsWith("MIRAGE_")).length;
   const refuse = reasons.length > 0;
   const confidence = refuse
     ? Math.max(0.55, Math.min(0.98, 0.62 + failedChecks * 0.08 + semanticFailures * 0.06))

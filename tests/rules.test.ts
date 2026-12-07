@@ -91,6 +91,7 @@ describe("deterministic rule checks", () => {
     });
     const result = compareVenueRules(kalshi, poly);
     expect(result.verdict).toBe("REFUSE");
+    expect(result.confidence).toBe(0.84);
     expect(result.reasons[0]).toContain("MIRAGE_CREATE_VS_HOLD");
     expect(result.reasons[0]).toMatch(/^CRITICAL: /);
   });
