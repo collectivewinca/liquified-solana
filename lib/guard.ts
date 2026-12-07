@@ -10,10 +10,12 @@ import { readAttestations, readVerdictCache, writeVerdictCache } from "./state";
 import type { CanonicalEvidence, GuardVerdict, RegistryEntry, Venue, VenueSnapshot } from "./types";
 
 const CACHE_TTL_MS = Number(process.env.VERDICT_CACHE_TTL_MS || 10 * 60 * 1000);
+const RULE_ENGINE_VERSION = "2026-12-07.rules-v2";
 
 type MemoryCache = {
   generatedAtMs: number;
   registrySource: string;
+  engineVersion: string;
   verdicts: GuardVerdict[];
 };
 
@@ -145,13 +147,18 @@ export async function computeVerdicts(): Promise<{ generatedAt: string; registry
     verdicts.push(await verdictForEntry(client, entry));
   }
   const generatedAt = new Date().toISOString();
-  const cache = { generatedAt, registrySource: registry.source, verdicts };
+  const cache = { generatedAt, registrySource: registry.source, engineVersion: RULE_ENGINE_VERSION, verdicts };
   await writeVerdictCache(cache);
   return cache;
 }
 
 export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<{ generatedAt: string; registrySource: string; verdicts: GuardVerdict[] }> {
-  if (!options.refresh && globalState.__liquifiedGuardCache && isFresh(globalState.__liquifiedGuardCache.generatedAtMs)) {
+  if (
+    !options.refresh &&
+    globalState.__liquifiedGuardCache &&
+    globalState.__liquifiedGuardCache.engineVersion === RULE_ENGINE_VERSION &&
+    isFresh(globalState.__liquifiedGuardCache.generatedAtMs)
+  ) {
     return {
       generatedAt: new Date(globalState.__liquifiedGuardCache.generatedAtMs).toISOString(),
       registrySource: globalState.__liquifiedGuardCache.registrySource,
@@ -161,10 +168,11 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
 
   if (!options.refresh) {
     const disk = await readVerdictCache();
-    if (disk && Date.now() - Date.parse(disk.generatedAt) < CACHE_TTL_MS) {
+    if (disk && disk.engineVersion === RULE_ENGINE_VERSION && Date.now() - Date.parse(disk.generatedAt) < CACHE_TTL_MS) {
       globalState.__liquifiedGuardCache = {
         generatedAtMs: Date.parse(disk.generatedAt),
         registrySource: disk.registrySource,
+        engineVersion: RULE_ENGINE_VERSION,
         verdicts: disk.verdicts
       };
       return { ...disk, verdicts: await withAttestations(disk.verdicts) };
@@ -175,6 +183,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
   globalState.__liquifiedGuardCache = {
     generatedAtMs: Date.parse(fresh.generatedAt),
     registrySource: fresh.registrySource,
+    engineVersion: RULE_ENGINE_VERSION,
     verdicts: fresh.verdicts
   };
   return { ...fresh, verdicts: await withAttestations(fresh.verdicts) };

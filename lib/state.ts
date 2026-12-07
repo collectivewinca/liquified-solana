@@ -27,10 +27,17 @@ export async function writeAttestations(attestations: Record<string, Attestation
   await writeJsonFile(path.join(stateDir(), "attestations.json"), attestations);
 }
 
-export async function readVerdictCache(): Promise<{ generatedAt: string; registrySource: string; verdicts: GuardVerdict[] } | null> {
+export interface VerdictCacheFile {
+  generatedAt: string;
+  registrySource: string;
+  engineVersion?: string;
+  verdicts: GuardVerdict[];
+}
+
+export async function readVerdictCache(): Promise<VerdictCacheFile | null> {
   return readJsonFile(path.join(stateDir(), "verdict-cache.json"));
 }
 
-export async function writeVerdictCache(cache: { generatedAt: string; registrySource: string; verdicts: GuardVerdict[] }) {
+export async function writeVerdictCache(cache: VerdictCacheFile) {
   await writeJsonFile(path.join(stateDir(), "verdict-cache.json"), cache);
 }

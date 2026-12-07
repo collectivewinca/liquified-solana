@@ -26,7 +26,9 @@ const DEFAULT_BASE_URL = "https://api.jup.ag/prediction/v1";
 
 export class JupiterClient {
   private queue: Promise<void> = Promise.resolve();
+  private lastRequestAt = 0;
   private readonly minIntervalMs: number;
+  private readonly responseCache = new Map<string, { expiresAt: number; value: unknown }>();
 
   constructor(
     readonly baseUrl = process.env.JUPITER_API_BASE || DEFAULT_BASE_URL,
@@ -37,17 +39,18 @@ export class JupiterClient {
   }
 
   private async throttle() {
-    const previous = this.queue;
-    let release!: () => void;
-    this.queue = new Promise((resolve) => {
-      release = resolve;
+    const run = this.queue.then(async () => {
+      const waitMs = Math.max(0, this.minIntervalMs - (Date.now() - this.lastRequestAt));
+      if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
+      this.lastRequestAt = Date.now();
     });
-    await previous;
-    await new Promise((resolve) => setTimeout(resolve, this.minIntervalMs));
-    release();
+    this.queue = run.catch(() => undefined);
+    await run;
   }
 
   private async getJson<T>(path: string): Promise<T> {
+    const cached = this.responseCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) return cached.value as T;
     if (this.minIntervalMs > 0) await this.throttle();
     const response = await this.fetcher(`${this.baseUrl}${path}`, {
       headers: { accept: "application/json" },
@@ -77,7 +80,9 @@ export class JupiterClient {
       }
       throw new JupiterApiError(message, response.status, code);
     }
-    return (await response.json()) as T;
+    const value = (await response.json()) as T;
+    this.responseCache.set(path, { expiresAt: Date.now() + 60_000, value });
+    return value;
   }
 
   async listEvents(options: { start?: number; end?: number; includeMarkets?: boolean; category?: string } = {}) {
