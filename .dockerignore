@@ -1,0 +1,12 @@
+.git
+.gitignore
+.liquified-guard
+.env
+.env.*
+!.env.example
+node_modules
+.next
+dist
+tsconfig.tsbuildinfo
+*.keypair.json
+id.json
