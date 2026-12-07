@@ -71,8 +71,18 @@ async function ensureDevnetBalance(connection: Connection, signer: Keypair, requ
   const balance = await connection.getBalance(signer.publicKey, "confirmed");
   const needed = Math.max(0.002 * requiredCount, 0.002) * LAMPORTS_PER_SOL;
   if (balance >= needed) return;
-  const signature = await connection.requestAirdrop(signer.publicKey, LAMPORTS_PER_SOL);
-  await connection.confirmTransaction(signature, "confirmed");
+  try {
+    const signature = await connection.requestAirdrop(signer.publicKey, LAMPORTS_PER_SOL);
+    await connection.confirmTransaction(signature, "confirmed");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("410") || message.includes("faucet is closed")) {
+      throw new Error(
+        `The public devnet RPC faucet is closed. Fund ${signer.publicKey.toBase58()} with devnet SOL from a public devnet faucet, then rerun npm run attest.`
+      );
+    }
+    throw error;
+  }
 }
 
 export async function attestVerdicts(verdicts: GuardVerdict[]): Promise<{ total: number; skipped: number; attested: number; results: AttestationInfo[] }> {

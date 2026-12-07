@@ -40,7 +40,7 @@ Open `/` for the dashboard, `/api/verdicts` for all verdicts, `/api/verdicts/<pa
 npm run attest
 ```
 
-This recomputes current verdicts, creates `.liquified-guard/solana-keypair.json` if `SOLANA_KEYPAIR_PATH` is not set, requests a devnet airdrop only when the generated/devnet signer lacks enough balance, and writes one Memo transaction per unattested verdict hash. The local attestation ledger prevents duplicate writes for the same hash. Explorer links are stored in `.liquified-guard/attestations.json` and shown in the dashboard and API.
+This recomputes current verdicts, creates `.liquified-guard/solana-keypair.json` if `SOLANA_KEYPAIR_PATH` is not set, and writes one Memo transaction per unattested verdict hash. It first tries the standard devnet RPC airdrop when the signer is underfunded; if the public RPC reports that its faucet is closed, fund the displayed devnet-only signer address with a public devnet faucet and rerun the command. The local attestation ledger prevents duplicate writes for the same hash. Explorer links are stored in `.liquified-guard/attestations.json` and shown in the dashboard and API.
 
 The `.liquified-guard/` directory is git-ignored. Never commit keypairs, seed phrases or secrets.
 

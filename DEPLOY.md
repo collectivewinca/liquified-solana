@@ -89,7 +89,7 @@ cd /opt/liquified-solana
 npm run attest
 ```
 
-The command uses devnet only, generates the signer if needed, requests a devnet airdrop only if required, writes one Memo transaction per unattested verdict hash, and stores explorer links in the state directory. The dashboard and `/api/verdicts` then display the transaction links.
+The command uses devnet only, generates the signer if needed, writes one Memo transaction per unattested verdict hash, and stores explorer links in the state directory. It first tries the standard devnet RPC airdrop when the signer is underfunded. Solana's public devnet RPC no longer serves airdrops; if the command reports that the faucet is closed, copy the devnet-only signer address from that error, fund it with a public devnet faucet, then rerun `npm run attest`. The dashboard and `/api/verdicts` then display the transaction links.
 
 ## Docker alternative
 
