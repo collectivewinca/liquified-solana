@@ -5,7 +5,7 @@ import { liquidityScore, orderbookDepthUsd } from "./orderbook";
 import { alignedYesProbability, crossVenueSpread, normalizePricing } from "./prices";
 import { loadRegistryEntries } from "./registry";
 import { compareVenueRules } from "./rules";
-import { evidenceHash, sha256Hex } from "./hash";
+import { canonicalJson, evidenceHash, sha256Hex } from "./hash";
 import { readAttestations, readVerdictCache, writeVerdictCache } from "./state";
 import type { CanonicalEvidence, GuardVerdict, RegistryEntry, Venue, VenueSnapshot } from "./types";
 
@@ -139,12 +139,24 @@ async function withAttestations(verdicts: GuardVerdict[]): Promise<GuardVerdict[
   return verdicts.map((verdict) => ({ ...verdict, attestation: attestations[verdict.evidenceHash] ?? null }));
 }
 
+function sameVerdictEvidence(left: CanonicalEvidence, right: CanonicalEvidence): boolean {
+  return canonicalJson({ ...left, timestamp: "" }) === canonicalJson({ ...right, timestamp: "" });
+}
+
 export async function computeVerdicts(): Promise<{ generatedAt: string; registrySource: string; verdicts: GuardVerdict[] }> {
   const client = new JupiterClient();
   const registry = await loadRegistryEntries();
+  const previous = await readVerdictCache();
+  const previousEvidence = new Map((previous?.verdicts ?? []).map((verdict) => [verdict.id, verdict.evidence]));
   const verdicts: GuardVerdict[] = [];
   for (const entry of registry.entries) {
-    verdicts.push(await verdictForEntry(client, entry));
+    const verdict = await verdictForEntry(client, entry);
+    const priorEvidence = previousEvidence.get(verdict.id);
+    if (priorEvidence && sameVerdictEvidence(priorEvidence, verdict.evidence)) {
+      verdict.evidence = priorEvidence;
+      verdict.evidenceHash = evidenceHash(priorEvidence);
+    }
+    verdicts.push(verdict);
   }
   const generatedAt = new Date().toISOString();
   const cache = { generatedAt, registrySource: registry.source, engineVersion: RULE_ENGINE_VERSION, verdicts };

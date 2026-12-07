@@ -69,7 +69,7 @@ async function assertDevnetConnection(connection: Connection) {
 async function ensureDevnetBalance(connection: Connection, signer: Keypair, requiredCount: number) {
   if (!requiredCount) return;
   const balance = await connection.getBalance(signer.publicKey, "confirmed");
-  const needed = Math.max(0.002 * requiredCount, 0.002) * LAMPORTS_PER_SOL;
+  const needed = 10_000 * requiredCount + 10_000;
   if (balance >= needed) return;
   try {
     const signature = await connection.requestAirdrop(signer.publicKey, LAMPORTS_PER_SOL);
