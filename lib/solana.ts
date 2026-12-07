@@ -112,7 +112,7 @@ function instructionDataBytes(data: unknown): Buffer | null {
 export async function readMemoHashes(signature: string): Promise<string[]> {
   const connection = solanaConnection();
   const tx = await connection.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-  if (!tx) return [];
+  if (!tx || tx.meta?.err) return [];
   const message = tx.transaction.message as unknown as Record<string, unknown>;
   const staticKeys = (message.staticAccountKeys ?? message.accountKeys ?? []) as PublicKey[];
   const instructions = (message.compiledInstructions ?? message.instructions ?? []) as Array<Record<string, unknown>>;
