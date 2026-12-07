@@ -127,6 +127,7 @@ async function searchPolymarketEvent(client: JupiterClient, entry: RegistryEntry
       continue;
     }
     for (const result of results) {
+      if (!result.eventId.startsWith("POLY-")) continue;
       if (seen.has(result.eventId)) continue;
       seen.add(result.eventId);
       const score = scorePolymarketCandidate(entry.polymarket?.slug ?? "", result);
