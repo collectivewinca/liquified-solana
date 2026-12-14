@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
-import type { AttestationInfo, GuardVerdict } from "./types";
+import { canonicalJson } from "./hash";
+import type { AttestationInfo, CoinGeckoReferenceSnapshot, GuardVerdict } from "./types";
 
 export function stateDir(): string {
   return process.env.LIQUIFIED_STATE_DIR || path.join(process.cwd(), ".liquified-guard");
@@ -25,6 +26,21 @@ export async function readAttestations(): Promise<Record<string, AttestationInfo
 
 export async function writeAttestations(attestations: Record<string, AttestationInfo>) {
   await writeJsonFile(path.join(stateDir(), "attestations.json"), attestations);
+}
+
+export async function readReferenceSnapshot(): Promise<CoinGeckoReferenceSnapshot | null> {
+  return readJsonFile(path.join(stateDir(), "reference-snapshot.json"));
+}
+
+export async function writeReferenceSnapshot(snapshot: CoinGeckoReferenceSnapshot) {
+  await writeJsonFile(path.join(stateDir(), "reference-snapshot.json"), snapshot);
+}
+
+export async function writeReferenceSnapshotIfChanged(snapshot: CoinGeckoReferenceSnapshot): Promise<boolean> {
+  const existing = await readReferenceSnapshot();
+  if (existing && canonicalJson(existing) === canonicalJson(snapshot)) return false;
+  await writeReferenceSnapshot(snapshot);
+  return true;
 }
 
 export interface VerdictCacheFile {

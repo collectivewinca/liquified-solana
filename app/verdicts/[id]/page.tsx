@@ -40,6 +40,7 @@ function distanceLabel(distanceUsd: number | null, distancePct: number | null): 
 }
 
 function CoinGeckoReferencePanel({ reference }: { reference: CoinGeckoReference }) {
+  const attestedSnapshotAt = reference.attestation?.referenceSnapshot?.generatedAt;
   return (
     <section className="panel panel-pad reference-panel">
       <div className="fixture-heading">
@@ -53,7 +54,7 @@ function CoinGeckoReferencePanel({ reference }: { reference: CoinGeckoReference 
         Reference market data for the underlying asset only. It is not combined with either venue price and does not participate in the ROUTE/REFUSE decision.
       </p>
       {reference.sourceStatus === "fallback-snapshot" ? (
-        <p className="muted small">Live reference fetch unavailable; showing the checked-in fallback snapshot{reference.sourceError ? ` (${reference.sourceError})` : ""}.</p>
+        <p className="muted small">Live reference data unavailable, showing cached snapshot.</p>
       ) : null}
       <div className="stats reference-stats">
         <div className="stat"><span>CoinGecko {reference.symbol} spot</span><b>{formatUsdPrecise(reference.spot.spotUsd)}</b></div>
@@ -85,7 +86,12 @@ function CoinGeckoReferencePanel({ reference }: { reference: CoinGeckoReference 
       {reference.resolutionSourceNote ? <p className="muted small">{reference.resolutionSourceNote}</p> : null}
       <p className="small muted">
         <a href={reference.attribution.coingecko.url}>{reference.attribution.coingecko.label}</a> · <a href={reference.attribution.geckoTerminal.url}>{reference.attribution.geckoTerminal.label}</a> · snapshot <span className="mono">{shortHash(reference.snapshotHash)}</span>
-        {reference.attestation ? <> · <a href={reference.attestation.explorerUrl}>devnet reference Memo</a></> : null}
+        {reference.attestation ? (
+          <>
+            {" "}· <a href={reference.attestation.explorerUrl}>devnet reference Memo</a>
+            {attestedSnapshotAt ? <span> (snapshot {new Date(attestedSnapshotAt).toLocaleString()})</span> : null}
+          </>
+        ) : null}
       </p>
     </section>
   );
@@ -125,7 +131,7 @@ export default async function VerdictDetailPage({ params }: PageProps) {
           })}
         </ol>
         <h3>Evidence hash</h3>
-        <p className="mono">{verdict.evidenceHash}</p>
+        <p className="mono hash-text">{verdict.evidenceHash}</p>
         {verdict.attestation ? (
           <p><a href={verdict.attestation.explorerUrl}>View Solana devnet Memo transaction</a> <span className="muted mono small">{shortHash(verdict.attestation.signature)}</span></p>
         ) : (

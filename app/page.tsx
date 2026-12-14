@@ -66,7 +66,7 @@ export default async function DashboardPage({ searchParams }: { searchParams?: P
         </section>
       ) : null}
 
-      <section className="panel">
+      <section className="panel verdict-table-panel">
         <table>
           <thead>
             <tr>
@@ -113,6 +113,30 @@ export default async function DashboardPage({ searchParams }: { searchParams?: P
             ))}
           </tbody>
         </table>
+      </section>
+
+      <section className="verdict-cards" aria-label="Verdict list">
+        {result.verdicts.map((verdict) => (
+          <article className="panel panel-pad verdict-card" key={verdict.id}>
+            <div className="verdict-card-heading">
+              <div>
+                <Link href={`/verdicts/${verdict.id}`}><strong>{verdict.title}</strong></Link>
+                <div className="muted small">{verdict.id} · {verdict.dataStatus}</div>
+              </div>
+              <VerdictBadge verdict={verdict.verdict} />
+            </div>
+            <div className="verdict-card-grid">
+              <div><span>Kalshi YES</span><b>{formatProbability(verdict.venues.kalshi.alignedYesProbability)}</b></div>
+              <div><span>Polymarket YES</span><b>{formatProbability(verdict.venues.polymarket.alignedYesProbability)}</b></div>
+              <div><span>spread</span><b>{verdict.verdict === "REFUSE" ? "not comparable" : formatSpread(verdict.spread)}</b></div>
+              <div><span>liquidity</span><b>{verdict.liquidityScore ?? 0}/100</b></div>
+            </div>
+            <p className="mono small">
+              evidence <Link href={`/verdicts/${verdict.id}`}>{shortHash(verdict.evidenceHash)}</Link>
+              {verdict.attestation ? <> · <a href={verdict.attestation.explorerUrl}>devnet tx</a></> : <span className="muted"> · not attested</span>}
+            </p>
+          </article>
+        ))}
       </section>
     </main>
   );

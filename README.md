@@ -27,7 +27,7 @@ The server-only adapter reads CoinGecko's public API without requiring a key: `c
 
 ### How Solana is used
 
-GeckoTerminal API v2 reads Solana pool data for the configured wrapped assets: cbBTC for BTC pairs and WETH for ETH pairs. This is a read-only market reference, not a trade and not a venue-price input. Separately, the attestation script computes sha256 over canonical JSON of the reference snapshot and writes that hash to Solana devnet Memo with the prefix `liquified-guard:cg-ref:v1:`. `/verify` and `/api/verify/<tx-signature>` recompute current or stored snapshot hashes and compare them with Memo payloads. Solana use remains devnet-only; there is no mainnet wallet, order placement, or trading transaction construction.
+GeckoTerminal API v2 reads Solana pool data for the configured wrapped assets: cbBTC for BTC pairs and WETH for ETH pairs. This is a read-only market reference, not a trade and not a venue-price input. Separately, the attestation script computes sha256 over canonical JSON of the reference snapshot and writes that hash to Solana devnet Memo with the prefix `liquified-guard:cg-ref:v1:`. The server persists the reference snapshot it serves in `LIQUIFIED_STATE_DIR/reference-snapshot.json`; `npm run attest` reuses that persisted snapshot when present so the panel and attestation process hash the same point-in-time data. If live prices refresh after attestation, the panel can still show the latest stored cg-ref attestation labelled with its own snapshot time. `/verify` and `/api/verify/<tx-signature>` use stored verdict/reference snapshots rather than live reference fetches and compare their recomputed hashes with Memo payloads. Solana use remains devnet-only; there is no mainnet wallet, order placement, or trading transaction construction.
 
 ### Setup
 
@@ -39,12 +39,17 @@ cp .env.example .env.local
 
 `COINGECKO_DEMO_API_KEY` may stay empty. `COINGECKO_API_BASE` and `GECKOTERMINAL_API_BASE` are test/override endpoints, `COINGECKO_REFERENCE_CACHE_TTL_MS` defaults to five minutes but is never below 60 seconds, and `COINGECKO_REFERENCE_DIVERGENCE_PCT` defaults to `1`.
 
-### Screenshots to add before submission
+### Screenshots
 
-- [ ] BTC threshold verdict detail with the CoinGecko Reference Check panel.
-- [ ] ETH threshold verdict detail with the CoinGecko Reference Check panel.
-- [ ] `/verify` result showing a CoinGecko reference Memo match.
-- [ ] `/api/verdicts` JSON excerpt showing the additive `coinGeckoReference` field.
+Captured from a local production-mode run on 14 Dec 2026:
+
+![Home verdict list with all 11 live pairs refused](docs/screenshots/home-verdict-list.png)
+
+![BTC threshold verdict with the CoinGecko Reference Check panel](docs/screenshots/verdict-coingecko-reference.png)
+
+![Verification page showing a devnet Memo match](docs/screenshots/verify-match.png)
+
+![Clearly labelled synthetic ROUTE fixture](docs/screenshots/fixture-route.png)
 
 ## What is included
 
@@ -91,7 +96,7 @@ curl -s "http://localhost:3000/api/verify/<tx-signature>" | jq .status
 npm run attest
 ```
 
-This recomputes current verdicts, creates `.liquified-guard/solana-keypair.json` if `SOLANA_KEYPAIR_PATH` is not set, and writes one Memo transaction per unattested verdict hash. It first tries the standard devnet RPC airdrop when the signer is underfunded; if the public RPC reports that its faucet is closed, fund the displayed devnet-only signer address with a public devnet faucet and rerun the command. The local attestation ledger prevents duplicate writes for the same hash. Explorer links are stored in `.liquified-guard/attestations.json` and shown in the dashboard and API.
+This recomputes current verdicts, creates `.liquified-guard/solana-keypair.json` if `SOLANA_KEYPAIR_PATH` is not set, and writes one Memo transaction per unattested verdict hash. It also attests the persisted CoinGecko reference snapshot when present; otherwise it fetches and persists one before attesting it. It first tries the standard devnet RPC airdrop when the signer is underfunded; if the public RPC reports that its faucet is closed, fund the displayed devnet-only signer address with a public devnet faucet and rerun the command. The local attestation ledger prevents duplicate writes for the same hash. Explorer links are stored in `.liquified-guard/attestations.json` and shown in the dashboard and API.
 
 The `.liquified-guard/` directory is git-ignored. Never commit keypairs, seed phrases or secrets.
 

@@ -33,6 +33,31 @@ describe("verification of CoinGecko reference Memos", () => {
     expect(result.referenceMatches[0].recomputedHash).toBe(referenceHash);
   });
 
+  it("matches an existing stored reference attestation without a current snapshot input", () => {
+    const snapshot = fallbackCoinGeckoReferenceSnapshot();
+    const referenceHash = coinGeckoReferenceSnapshotHash(snapshot);
+    const signature = "3vkbEuok66b5yThqG1CmeBnrx6yTcX1noCtRmTTtEXJptm3k2rdsSREPHxiq4Fk3BpddZzhc8A9wpaXm15NMnM94";
+    const result = verifyMemoPayloads({
+      signature,
+      payloads: [{ kind: "coingecko-reference", hash: referenceHash, text: coinGeckoReferenceMemoTextForHash(referenceHash) }],
+      verdicts: [],
+      referenceSnapshot: null,
+      attestations: {
+        [referenceHash]: {
+          signature,
+          explorerUrl: `https://explorer.solana.com/tx/${signature}?cluster=devnet`,
+          attestedAt: "2026-12-14T08:00:00.000Z",
+          kind: "coingecko-reference",
+          referenceSnapshot: snapshot
+        }
+      }
+    });
+
+    expect(result.status).toBe("match");
+    expect(result.referenceMatches).toHaveLength(1);
+    expect(result.referenceMatches[0].source).toBe("stored-attestation");
+  });
+
   it("reports no-match when memo hashes do not recompute to local data", () => {
     const result = verifyMemoPayloads({
       signature: "fixture-signature",

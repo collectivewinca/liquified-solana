@@ -181,6 +181,25 @@ export function coinGeckoReferenceSnapshotHash(snapshot: CoinGeckoReferenceSnaps
   return sha256Hex(canonicalJson(snapshot));
 }
 
+export function isCoinGeckoReferenceAttestation(attestation: AttestationInfo | null | undefined): boolean {
+  return attestation?.kind === "coingecko-reference" || Boolean(attestation?.referenceSnapshot);
+}
+
+export function latestCoinGeckoReferenceAttestation(attestations: Record<string, AttestationInfo>): AttestationInfo | null {
+  return Object.values(attestations)
+    .filter(isCoinGeckoReferenceAttestation)
+    .sort((left, right) => Date.parse(right.attestedAt) - Date.parse(left.attestedAt))[0] ?? null;
+}
+
+export function selectCoinGeckoReferenceAttestation(
+  attestations: Record<string, AttestationInfo>,
+  persistedSnapshot: CoinGeckoReferenceSnapshot
+): AttestationInfo | null {
+  const exact = attestations[coinGeckoReferenceSnapshotHash(persistedSnapshot)];
+  if (isCoinGeckoReferenceAttestation(exact)) return exact;
+  return latestCoinGeckoReferenceAttestation(attestations);
+}
+
 export function fallbackCoinGeckoReferenceSnapshot(): CoinGeckoReferenceSnapshot {
   return fallbackSnapshotJson as unknown as CoinGeckoReferenceSnapshot;
 }

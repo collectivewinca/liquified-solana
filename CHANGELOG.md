@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-14: Fixed CoinGecko reference attestation matching by persisting the served reference snapshot for the attestation script, falling back to the latest stored cg-ref attestation after live refreshes, making verification use stored state without live reference/verdict recomputation, adding the 14 Dec live-QA report and real documentation screenshots, and improving mobile verdict cards/hash wrapping plus fallback copy.
 - 2026-12-14: Added the separate CoinGecko Reference Check for the five BTC/ETH price-threshold pairs: server-side CoinGecko and GeckoTerminal adapters, 60-second-minimum cache, 429 backoff, checked-in fallback snapshot, threshold-distance and divergence display, additive `coinGeckoReference` API field, fixture-backed tests, and devnet Memo attestation/verification for the reference snapshot under `liquified-guard:cg-ref:v1:`.
 
 - 2026-12-07: Added the deployed demo URL and noted that all verdicts are attested on devnet.
