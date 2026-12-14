@@ -260,8 +260,15 @@ export function buildCoinGeckoReference(input: {
   };
 }
 
+function nonEmptySetting(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 export function configuredDivergenceThresholdPct(): number {
-  const configured = Number(process.env.COINGECKO_REFERENCE_DIVERGENCE_PCT);
+  const raw = nonEmptySetting(process.env.COINGECKO_REFERENCE_DIVERGENCE_PCT);
+  if (!raw) return DEFAULT_DIVERGENCE_PCT;
+  const configured = Number(raw);
   return Number.isFinite(configured) && configured >= 0 ? configured : DEFAULT_DIVERGENCE_PCT;
 }
 
@@ -295,8 +302,8 @@ export class CoinGeckoReferenceClient {
     this.cacheTtlMs = Math.max(MIN_REFERENCE_CACHE_TTL_MS, options.cacheTtlMs ?? defaultTtl);
     this.backoffMs = options.backoffMs ?? DEFAULT_REFERENCE_BACKOFF_MS;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_REFERENCE_TIMEOUT_MS;
-    this.coingeckoBaseUrl = options.coingeckoBaseUrl ?? process.env.COINGECKO_API_BASE ?? COINGECKO_API_BASE;
-    this.geckoTerminalBaseUrl = options.geckoTerminalBaseUrl ?? process.env.GECKOTERMINAL_API_BASE ?? GECKOTERMINAL_API_BASE;
+    this.coingeckoBaseUrl = nonEmptySetting(options.coingeckoBaseUrl) ?? nonEmptySetting(process.env.COINGECKO_API_BASE) ?? COINGECKO_API_BASE;
+    this.geckoTerminalBaseUrl = nonEmptySetting(options.geckoTerminalBaseUrl) ?? nonEmptySetting(process.env.GECKOTERMINAL_API_BASE) ?? GECKOTERMINAL_API_BASE;
     this.now = options.now ?? Date.now;
   }
 

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  COINGECKO_API_BASE,
   CoinGeckoReferenceClient,
+  GECKOTERMINAL_API_BASE,
   PRICE_THRESHOLD_PAIR_ASSETS,
   SOLANA_WRAPPED_TOKENS,
   buildCoinGeckoReference,
   coinGeckoReferenceSnapshotHash,
+  configuredDivergenceThresholdPct,
   divergencePercent,
   extractThresholdUsd,
   fallbackCoinGeckoReferenceSnapshot,
@@ -109,6 +112,32 @@ describe("reference client cache, backoff and fallback", () => {
     expect(seenRequests.filter((request) => request.url.includes("coingecko"))).toHaveLength(3);
     expect(seenRequests.filter((request) => request.url.includes("coingecko")).every((request) => request.headers["x-cg-demo-api-key"] === "test-demo-key")).toBe(true);
     expect(seenRequests.filter((request) => request.url.includes("geckoterminal")).every((request) => !("x-cg-demo-api-key" in request.headers))).toBe(true);
+  });
+
+  it("ignores blank endpoint and divergence settings", async () => {
+    const keys = ["COINGECKO_API_BASE", "GECKOTERMINAL_API_BASE", "COINGECKO_REFERENCE_DIVERGENCE_PCT"];
+    const previous = new Map(keys.map((key) => [key, process.env[key]]));
+    const counter = { count: 0 };
+    const seenUrls: string[] = [];
+    const baseFetcher = fixtureFetcher(counter);
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seenUrls.push(String(input));
+      return baseFetcher(input, init);
+    }) as typeof fetch;
+    try {
+      for (const key of keys) process.env[key] = "";
+      const client = new CoinGeckoReferenceClient({ fetcher, now: () => Date.parse("2026-12-14T08:00:00.000Z") });
+      await client.fetchSnapshot();
+      expect(configuredDivergenceThresholdPct()).toBe(1);
+    } finally {
+      for (const key of keys) {
+        const value = previous.get(key);
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+    expect(seenUrls.filter((url) => url.includes("/coins/")).every((url) => url.startsWith(COINGECKO_API_BASE))).toBe(true);
+    expect(seenUrls.filter((url) => url.includes("/networks/solana/")).every((url) => url.startsWith(GECKOTERMINAL_API_BASE))).toBe(true);
   });
 
   it("backs off after HTTP 429 and falls back to the checked-in snapshot", async () => {
