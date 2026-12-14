@@ -4,5 +4,7 @@ node_modules/
 !.env.example
 *.keypair.json
 id.json
+.liquified-guard/
 .next/
 dist/
+tsconfig.tsbuildinfo

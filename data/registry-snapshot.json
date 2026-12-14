@@ -1,0 +1,442 @@
+[
+  {
+    "id": "liq_btc_100k_2026",
+    "title": "Bitcoin reaches $100k threshold in 2026",
+    "kalshi": {
+      "ticker": "KXBTCMAXY-26DEC31-99999.99",
+      "slug": null,
+      "framing": "Bitcoin price > $99,999.99 by Dec 31, 2026",
+      "resolution": "CF Benchmarks BRTI, year-high",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-bitcoin-hit-100k-by-december-31-2026",
+      "framing": "Bitcoin hit $100k by December 31, 2026",
+      "resolution": "Binance BTC/USDT, year-high (1m candle high) by Dec 31, 2026",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_btc_150k_2026",
+    "title": "Bitcoin reaches $150k threshold in 2026",
+    "kalshi": {
+      "ticker": "KXBTCMAXY-26DEC31-149999.99",
+      "slug": null,
+      "framing": "Bitcoin price > $149,999.99 by Dec 31, 2026",
+      "resolution": "CF Benchmarks BRTI, year-high",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-bitcoin-hit-150k-by-december-31-2026",
+      "framing": "Bitcoin hit $150k by December 31, 2026",
+      "resolution": "Coinbase BTC-USD, intraday high",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_btc_200k_2026",
+    "title": "Bitcoin reaches $200k threshold in 2026",
+    "kalshi": {
+      "ticker": "KXBTCMAXY-26DEC31-199999.99",
+      "slug": null,
+      "framing": "Bitcoin price > $199,999.99 by Dec 31, 2026",
+      "resolution": "CF Benchmarks BRTI, year-high",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-bitcoin-reach-200000-by-december-31-2026-752-232-389",
+      "framing": "Bitcoin reach $200,000 by December 31, 2026",
+      "resolution": "Binance BTC/USDT, year-high (1m candle high) by Dec 31, 2026",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_eth_4k_2026",
+    "title": "Ethereum reaches $4,000 by end of 2026",
+    "kalshi": {
+      "ticker": "KXETHMAXY-27JAN01-4000.00",
+      "slug": null,
+      "framing": "Ethereum price > $4,000 by Jan 1, 2027",
+      "resolution": "CF Benchmarks ETHUSD_RR",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-ethereum-reach-4000-by-december-31-2026",
+      "framing": "Ethereum reaches $4,000 by December 31, 2026",
+      "resolution": "Coinbase ETH-USD, intraday high",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_eth_5k_2026",
+    "title": "Ethereum reaches $5,000 by end of 2026",
+    "kalshi": {
+      "ticker": "KXETHMAXY-27JAN01-5000.00",
+      "slug": null,
+      "framing": "Ethereum price > $5,000 by Jan 1, 2027",
+      "resolution": "CF Benchmarks ETHUSD_RR",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-ethereum-reach-5000-by-december-31-2026",
+      "framing": "Ethereum reaches $5,000 by December 31, 2026",
+      "resolution": "Coinbase ETH-USD, intraday high",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_election_2028_vance",
+    "title": "JD Vance wins 2028 Presidential Election",
+    "kalshi": {
+      "ticker": "KXPRESPERSON-28-JVAN",
+      "slug": null,
+      "framing": "JD Vance wins the 2028 US Presidential Election",
+      "resolution": "Certified Election Results",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-jd-vance-win-the-2028-us-presidential-election",
+      "framing": "JD Vance wins the 2028 US Presidential Election",
+      "resolution": "AP / major networks call",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_election_2028_newsom",
+    "title": "Gavin Newsom wins 2028 Election",
+    "kalshi": {
+      "ticker": "KXPRESPERSON-28-GNEWS",
+      "slug": null,
+      "framing": "Gavin Newsom wins the 2028 US Presidential Election",
+      "resolution": "Certified Election Results",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-gavin-newsom-win-the-2028-us-presidential-election",
+      "framing": "Gavin Newsom wins the 2028 US Presidential Election",
+      "resolution": "AP / major networks call",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_election_2028_aoc",
+    "title": "AOC wins 2028 Presidential Election",
+    "kalshi": {
+      "ticker": "KXPRESPERSON-28-AOCA",
+      "slug": null,
+      "framing": "Alexandria Ocasio-Cortez wins the 2028 US Presidential Election",
+      "resolution": "Certified Election Results",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-alexandria-ocasio-cortez-win-the-2028-us-presidential-election",
+      "framing": "AOC wins the 2028 US Presidential Election",
+      "resolution": "AP / major networks call",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_btc_reserve_2027",
+    "title": "National Bitcoin Reserve by 2027",
+    "kalshi": {
+      "ticker": "KXBTCRESERVE-27-JAN01",
+      "slug": null,
+      "framing": "Trump admin creates a formal government-held Bitcoin stockpile after Dec 2025 issuance, before Jan 1, 2027 (excl. mere confiscated BTC)",
+      "resolution": "Official WH / Treasury action; March 2025 EO predates issuance so does not count. Residual: creation vs holding",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "us-national-bitcoin-reserve-before-2027",
+      "framing": "US government holds any Bitcoin in its reserves by Dec 31, 2026 (confiscated BTC does not count)",
+      "resolution": "Official US gov / Fed info or credible consensus; market at ~4.5% so March 2025 EO not treated as YES",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_fed_cut_2026",
+    "title": "Federal Reserve rate cut in 2026",
+    "kalshi": {
+      "ticker": "KXRATECUT-26DEC31",
+      "slug": null,
+      "framing": "Fed cuts rates at least once by December 31, 2026",
+      "resolution": "Federal Reserve statement",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "will-no-fed-rate-cuts-happen-in-2026",
+      "framing": "Fed cuts rates at least once by December 31, 2026 (Poly NO on 'no cuts')",
+      "resolution": "Federal Reserve statement",
+      "side_inverted": true
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_us_recession_2026",
+    "title": "US Recession by end of 2026",
+    "kalshi": {
+      "ticker": "KXRECSSNBER-26",
+      "slug": null,
+      "framing": "Recession in 2026 (two consecutive negative BEA GDP quarters in 2025-2026)",
+      "resolution": "BEA GDP advance estimates; NOTE: no NBER-announcement clause (Poly has BEA OR NBER)",
+      "side_inverted": false
+    },
+    "polymarket": {
+      "ticker": null,
+      "slug": "us-recession-by-end-of-2026",
+      "framing": "US Recession by end of 2026 (2 neg BEA quarters Q2 2025-Q4 2026, or NBER announcement)",
+      "resolution": "BEA GDP advance estimates OR NBER announcement (superset of Kalshi leg)",
+      "side_inverted": false
+    },
+    "kind": "registry"
+  },
+  {
+    "id": "liq_btc_15m_1796625000",
+    "kind": "short_horizon",
+    "asset": "BTC",
+    "title": "BTC 15m \u00b7 1:15\u20131:30 AM ET",
+    "window": {
+      "step_s": 900,
+      "start_utc": 1796624100,
+      "close_utc": 1796625000,
+      "label_et": "1:15\u20131:30 AM ET"
+    },
+    "legs": [
+      {
+        "venue": "kalshi",
+        "ref": "KXBTC15M-26DEC070130-30",
+        "built_ref": "KXBTC15M-26DEC070130-30",
+        "question": "BTC \u2265 floor_strike at close",
+        "strike": 48133.64,
+        "bid": 0.45,
+        "ask": 0.46,
+        "mid": 0.455,
+        "spread": 0.010000000000000009,
+        "oi": 567390.54,
+        "volume": 1362166.38,
+        "close_utc": 1796625000,
+        "status": "active",
+        "quote_ts": 1796624435,
+        "fetch_latency_s": 0.02,
+        "updated_time_utc": 1796624100,
+        "quote_ts_note": "Kalshi REST exposes no quote timestamp; quote_ts = fetch time",
+        "settlement": "CF Benchmarks BRTI, 60s avg before close",
+        "issues": [],
+        "url": "https://kalshi.com/markets/kxbtc15m"
+      },
+      {
+        "venue": "polymarket",
+        "ref": "btc-updown-15m-1796624100",
+        "question": "BTC close \u2265 open (Up)",
+        "bid": 0.42,
+        "ask": 0.43,
+        "mid": 0.425,
+        "quote_source": "clob",
+        "gamma_up": 0.425,
+        "spread": 0.010000000000000009,
+        "liquidity_usd": 13108.3581,
+        "volume": 81.66313799999999,
+        "close_utc": 1796625000,
+        "quote_ts": 1796624435,
+        "book_changed_utc": 1796624381,
+        "fetch_latency_s": 0.16,
+        "settlement": "Chainlink BTC/USD TWAP-60s data stream",
+        "resolution_source": "https://data.chain.link/streams/btc-usd-twap-60s-streams",
+        "issues": [],
+        "url": "https://polymarket.com/event/btc-updown-15m-1796624100"
+      }
+    ],
+    "consolidated": {
+      "mid": null,
+      "note": "Never consolidated across venues \u2014 mids shown side by side."
+    },
+    "match": {
+      "confidence": 0.5,
+      "same_window": true,
+      "same_resolver": false,
+      "same_strike_def": false
+    },
+    "flags": [
+      "RESOLVER_MISMATCH",
+      "STRIKE_DEF_MISMATCH",
+      "NOT_ARB"
+    ],
+    "mirage_reasons": [],
+    "status": "LIVE",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
+    "as_of": 1796624435,
+    "reference_spot": {
+      "source": "coinbase",
+      "product": "BTC-USD",
+      "price": 48111.005,
+      "fetched_at": 1796624435,
+      "label": "reference_only",
+      "reference_only": true,
+      "used_for_settlement": false,
+      "used_for_arb": false,
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
+      "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+    },
+    "kalshi": null,
+    "polymarket": null,
+    "age_s": 0
+  },
+  {
+    "id": "liq_btc_15m_1796625900",
+    "kind": "short_horizon",
+    "asset": "BTC",
+    "title": "BTC 15m \u00b7 1:30\u20131:45 AM ET",
+    "window": {
+      "step_s": 900,
+      "start_utc": 1796625000,
+      "close_utc": 1796625900,
+      "label_et": "1:30\u20131:45 AM ET"
+    },
+    "legs": [
+      {
+        "venue": "polymarket",
+        "ref": "btc-updown-15m-1796625000",
+        "question": "BTC close \u2265 open (Up)",
+        "bid": 0.49,
+        "ask": 0.5,
+        "mid": 0.495,
+        "quote_source": "clob",
+        "gamma_up": 0.5,
+        "spread": 0.010000000000000009,
+        "liquidity_usd": 11280.8855,
+        "volume": null,
+        "close_utc": 1796625900,
+        "quote_ts": 1796624435,
+        "book_changed_utc": 1796624378,
+        "fetch_latency_s": 0.15,
+        "settlement": "Chainlink BTC/USD TWAP-60s data stream",
+        "resolution_source": "https://data.chain.link/streams/btc-usd-twap-60s-streams",
+        "issues": [],
+        "url": "https://polymarket.com/event/btc-updown-15m-1796625000"
+      }
+    ],
+    "consolidated": {
+      "mid": null,
+      "note": "Never consolidated across venues \u2014 mids shown side by side."
+    },
+    "match": {
+      "confidence": null,
+      "same_window": false,
+      "same_resolver": false,
+      "same_strike_def": false
+    },
+    "flags": [
+      "RESOLVER_MISMATCH",
+      "STRIKE_DEF_MISMATCH",
+      "NOT_ARB",
+      "SINGLE_VENUE"
+    ],
+    "mirage_reasons": [],
+    "status": "LIVE",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
+    "as_of": 1796624435,
+    "reference_spot": {
+      "source": "coinbase",
+      "product": "BTC-USD",
+      "price": 48111.005,
+      "fetched_at": 1796624435,
+      "label": "reference_only",
+      "reference_only": true,
+      "used_for_settlement": false,
+      "used_for_arb": false,
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
+      "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+    },
+    "kalshi": null,
+    "polymarket": null,
+    "age_s": 0
+  },
+  {
+    "id": "liq_btc_5m_1796624700",
+    "kind": "short_horizon",
+    "asset": "BTC",
+    "title": "BTC 5m \u00b7 1:20\u20131:25 AM ET",
+    "window": {
+      "step_s": 300,
+      "start_utc": 1796624400,
+      "close_utc": 1796624700,
+      "label_et": "1:20\u20131:25 AM ET"
+    },
+    "legs": [
+      {
+        "venue": "polymarket",
+        "ref": "btc-updown-5m-1796624400",
+        "question": "BTC close \u2265 open (Up)",
+        "bid": 0.42,
+        "ask": 0.43,
+        "mid": 0.425,
+        "quote_source": "clob",
+        "gamma_up": 0.475,
+        "spread": 0.010000000000000009,
+        "liquidity_usd": 30646.1998,
+        "volume": null,
+        "close_utc": 1796624700,
+        "quote_ts": 1796624435,
+        "book_changed_utc": 1796624382,
+        "fetch_latency_s": 0.16,
+        "settlement": "Chainlink BTC/USD TWAP-60s data stream",
+        "resolution_source": "https://data.chain.link/streams/btc-usd-twap-60s-streams",
+        "issues": [],
+        "url": "https://polymarket.com/event/btc-updown-5m-1796624400"
+      }
+    ],
+    "consolidated": {
+      "mid": null,
+      "note": "Never consolidated across venues \u2014 mids shown side by side."
+    },
+    "match": {
+      "confidence": null,
+      "same_window": false,
+      "same_resolver": false,
+      "same_strike_def": false
+    },
+    "flags": [
+      "RESOLVER_MISMATCH",
+      "STRIKE_DEF_MISMATCH",
+      "NOT_ARB",
+      "POLY_ONLY_NO_KALSHI_SERIES"
+    ],
+    "mirage_reasons": [],
+    "status": "LIVE",
+    "warning": "Different resolvers and strike definitions; prices are not comparable for routing.",
+    "as_of": 1796624435,
+    "reference_spot": {
+      "source": "coinbase",
+      "product": "BTC-USD",
+      "price": 48111.005,
+      "fetched_at": 1796624435,
+      "label": "reference_only",
+      "reference_only": true,
+      "used_for_settlement": false,
+      "used_for_arb": false,
+      "note": "Reference only \u2014 Coinbase BTC-USD spot. Not a settlement source for either venue; never used for routing or matching.",
+      "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+    },
+    "kalshi": null,
+    "polymarket": null,
+    "age_s": 0
+  }
+]

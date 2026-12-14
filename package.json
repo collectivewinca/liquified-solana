@@ -1,0 +1,33 @@
+{
+  "name": "liquified-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "NODE_ENV=production npm run warm-cache; next start -p ${PORT:-3000}",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "attest": "tsx scripts/attest.ts",
+    "warm-cache": "tsx scripts/warm-cache.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.99.0",
+    "bs58": "^6.0.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.0",
+    "tsx": "^4.20.6",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
