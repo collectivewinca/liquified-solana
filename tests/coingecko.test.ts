@@ -78,6 +78,7 @@ describe("reference client cache, backoff and fallback", () => {
     now += 61_000;
     await client.fetchSnapshot();
     expect(counter.count).toBe(10);
+    expect((client as unknown as { responseCache: Map<string, unknown> }).responseCache.size).toBe(5);
   });
 
   it("times out stalled provider reads", async () => {

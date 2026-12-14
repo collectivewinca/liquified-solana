@@ -300,7 +300,15 @@ export class CoinGeckoReferenceClient {
     this.now = options.now ?? Date.now;
   }
 
+  private pruneResponseCache() {
+    const now = this.now();
+    for (const [key, entry] of this.responseCache.entries()) {
+      if (entry.expiresAt <= now) this.responseCache.delete(key);
+    }
+  }
+
   private async getJson<T>(service: ServiceName, url: string): Promise<T> {
+    this.pruneResponseCache();
     const cacheKey = `${service}:${url}`;
     const cached = this.responseCache.get(cacheKey);
     if (cached && cached.expiresAt > this.now()) return cached.value as T;
