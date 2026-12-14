@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { randomUUID } from "crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "fs/promises";
 import path from "path";
 import { canonicalJson } from "./hash";
 import type { AttestationInfo, CoinGeckoReferenceSnapshot, GuardVerdict } from "./types";
@@ -17,7 +18,14 @@ async function readJsonFile<T>(file: string): Promise<T | null> {
 
 async function writeJsonFile(file: string, value: unknown) {
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  const tempFile = `${file}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(tempFile, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+    await rename(tempFile, file);
+  } catch (error) {
+    await rm(tempFile, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function readAttestations(): Promise<Record<string, AttestationInfo>> {
