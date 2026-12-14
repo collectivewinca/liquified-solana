@@ -25,3 +25,15 @@ export function shortHash(value: string | null | undefined): string {
   if (!value) return "none";
   return `${value.slice(0, 10)}…${value.slice(-6)}`;
 }
+
+export function formatUtcMinute(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "unknown time";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
+}
+
+export function referenceSnapshotTimeLabel(status: "current" | "latest", value: string): string {
+  const formatted = formatUtcMinute(value);
+  return status === "latest" ? `Showing latest reference snapshot: ${formatted}` : `snapshot ${formatted}`;
+}

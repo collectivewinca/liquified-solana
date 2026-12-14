@@ -181,6 +181,7 @@ export interface CoinGeckoReference {
     geckoTerminal: { label: "GeckoTerminal"; url: string };
   };
   attestation: AttestationInfo | null;
+  attestationSnapshotStatus: "current" | "latest" | null;
 }
 
 export interface GuardVerdict {

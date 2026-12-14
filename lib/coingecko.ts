@@ -250,6 +250,13 @@ export function buildCoinGeckoReference(input: {
   const kalshiResolution = input.entry.kalshi?.resolution ?? "";
   const polymarketResolution = input.entry.polymarket?.resolution ?? "";
   const sourcesDiffer = normalizeResolutionText(kalshiResolution) !== normalizeResolutionText(polymarketResolution);
+  const snapshotHash = coinGeckoReferenceSnapshotHash(input.snapshot);
+  const attestation = input.attestation ?? null;
+  const attestationSnapshotStatus = !attestation
+    ? null
+    : attestation.referenceSnapshot && coinGeckoReferenceSnapshotHash(attestation.referenceSnapshot) === snapshotHash
+      ? "current"
+      : "latest";
   return {
     pairId: input.entry.id,
     assetId,
@@ -270,12 +277,13 @@ export function buildCoinGeckoReference(input: {
     resolutionSourceNote: sourcesDiffer
       ? `Resolution sources differ in the registry. Kalshi: ${kalshiResolution}. Polymarket: ${polymarketResolution}.`
       : null,
-    snapshotHash: coinGeckoReferenceSnapshotHash(input.snapshot),
+    snapshotHash,
     attribution: {
       coingecko: COINGECKO_ATTRIBUTION,
       geckoTerminal: GECKOTERMINAL_ATTRIBUTION
     },
-    attestation: input.attestation ?? null
+    attestation,
+    attestationSnapshotStatus
   };
 }
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getVerdict } from "@/lib/guard";
-import { formatPercent, formatProbability, formatSpread, formatUsd, formatUsdPrecise, shortHash } from "@/lib/format";
+import { formatPercent, formatProbability, formatSpread, formatUsd, formatUsdPrecise, referenceSnapshotTimeLabel, shortHash } from "@/lib/format";
 import type { CoinGeckoReference, VenueSnapshot } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -89,7 +89,13 @@ function CoinGeckoReferencePanel({ reference }: { reference: CoinGeckoReference 
         {reference.attestation ? (
           <>
             {" "}· <a href={reference.attestation.explorerUrl}>devnet reference Memo</a>
-            {attestedSnapshotAt ? <span> (snapshot {new Date(attestedSnapshotAt).toLocaleString()})</span> : null}
+            {attestedSnapshotAt ? (
+              <span>
+                {reference.attestationSnapshotStatus === "latest"
+                  ? ` · ${referenceSnapshotTimeLabel("latest", attestedSnapshotAt)}`
+                  : ` (${referenceSnapshotTimeLabel("current", attestedSnapshotAt)})`}
+              </span>
+            ) : null}
           </>
         ) : null}
       </p>

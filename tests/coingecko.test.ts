@@ -208,6 +208,27 @@ describe("price-threshold reference math", () => {
   });
 
 
+  it("marks attested snapshots as current or latest fallback", () => {
+    const entry = registryEntriesFromSnapshot().find((item) => item.id === "liq_btc_100k_2026")!;
+    const snapshot = fallbackCoinGeckoReferenceSnapshot();
+    const exactAttestation = {
+      signature: "exact-signature",
+      explorerUrl: "https://explorer.solana.com/tx/exact-signature?cluster=devnet",
+      attestedAt: "2026-12-14T08:00:00.000Z",
+      kind: "coingecko-reference" as const,
+      referenceSnapshot: snapshot
+    };
+    const current = buildCoinGeckoReference({ entry, snapshot, sourceStatus: "live", attestation: exactAttestation });
+    expect(current?.attestationSnapshotStatus).toBe("current");
+
+    const latestAttestation = {
+      ...exactAttestation,
+      referenceSnapshot: { ...snapshot, generatedAt: "2026-12-14T07:00:00.000Z" }
+    };
+    const latest = buildCoinGeckoReference({ entry, snapshot, sourceStatus: "live", attestation: latestAttestation });
+    expect(latest?.attestationSnapshotStatus).toBe("latest");
+  });
+
   it("selects the exact persisted-snapshot attestation before falling back to the latest reference attestation", () => {
     const snapshot = fallbackCoinGeckoReferenceSnapshot();
     const exactHash = coinGeckoReferenceSnapshotHash(snapshot);
