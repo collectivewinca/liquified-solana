@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getVerdict } from "@/lib/guard";
-import { formatProbability, formatSpread, formatUsd, shortHash } from "@/lib/format";
-import type { VenueSnapshot } from "@/lib/types";
+import { formatPercent, formatProbability, formatSpread, formatUsd, formatUsdPrecise, shortHash } from "@/lib/format";
+import type { CoinGeckoReference, VenueSnapshot } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +29,64 @@ function VenueCard({ venue }: { venue: VenueSnapshot }) {
       <p>{venue.registryResolution}</p>
       <h3>Venue rulebook</h3>
       <div className="rulebook">{venue.rules ?? venue.unavailableReason ?? "No venue rule text available."}</div>
+    </section>
+  );
+}
+
+function distanceLabel(distanceUsd: number | null, distancePct: number | null): string {
+  if (distanceUsd === null) return "no data";
+  const direction = distanceUsd >= 0 ? "remaining to threshold" : "spot above threshold";
+  return `${formatUsdPrecise(Math.abs(distanceUsd))} ${direction}${distancePct === null ? "" : ` (${formatPercent(Math.abs(distancePct))} of spot)`}`;
+}
+
+function CoinGeckoReferencePanel({ reference }: { reference: CoinGeckoReference }) {
+  return (
+    <section className="panel panel-pad reference-panel">
+      <div className="fixture-heading">
+        <div>
+          <span className="badge badge-fixture">reference only — verdict unchanged</span>
+          <h2>CoinGecko Reference Check</h2>
+        </div>
+        {reference.divergenceFlag ? <span className="badge badge-refuse">divergence flagged</span> : <span className="badge badge-route">within divergence limit</span>}
+      </div>
+      <p className="muted">
+        Reference market data for the underlying asset only. It is not combined with either venue price and does not participate in the ROUTE/REFUSE decision.
+      </p>
+      {reference.sourceStatus === "fallback-snapshot" ? (
+        <p className="muted small">Live reference fetch unavailable; showing the checked-in fallback snapshot{reference.sourceError ? ` (${reference.sourceError})` : ""}.</p>
+      ) : null}
+      <div className="stats reference-stats">
+        <div className="stat"><span>CoinGecko {reference.symbol} spot</span><b>{formatUsdPrecise(reference.spot.spotUsd)}</b></div>
+        <div className="stat"><span>24h high</span><b>{formatUsdPrecise(reference.spot.high24hUsd)}</b></div>
+        <div className="stat"><span>24h low</span><b>{formatUsdPrecise(reference.spot.low24hUsd)}</b></div>
+        <div className="stat"><span>high since Jan 1</span><b>{formatUsdPrecise(reference.spot.highSinceJan1Usd)}</b></div>
+        <div className="stat">
+          <span>Solana DEX {reference.dex?.tokenSymbol ?? reference.symbol}</span>
+          <b>{formatUsdPrecise(reference.dex?.priceUsd ?? null)}</b>
+          {reference.dex?.poolName ? <span className="small">{reference.dex.poolName}{reference.dex.dexId ? ` · ${reference.dex.dexId}` : ""}</span> : null}
+        </div>
+      </div>
+      <div className="grid-2">
+        <div>
+          <h3>Kalshi threshold</h3>
+          <p><strong>{formatUsdPrecise(reference.thresholds.kalshi.thresholdUsd)}</strong></p>
+          <p className="muted small">{distanceLabel(reference.thresholds.kalshi.distanceUsd, reference.thresholds.kalshi.distancePctOfSpot)}</p>
+        </div>
+        <div>
+          <h3>Polymarket threshold</h3>
+          <p><strong>{formatUsdPrecise(reference.thresholds.polymarket.thresholdUsd)}</strong></p>
+          <p className="muted small">{distanceLabel(reference.thresholds.polymarket.distanceUsd, reference.thresholds.polymarket.distancePctOfSpot)}</p>
+        </div>
+      </div>
+      <p>
+        Spot vs Solana DEX divergence: <strong>{formatPercent(reference.divergencePct)}</strong>
+        <span className="muted small"> (flag threshold {formatPercent(reference.divergenceThresholdPct)})</span>
+      </p>
+      {reference.resolutionSourceNote ? <p className="muted small">{reference.resolutionSourceNote}</p> : null}
+      <p className="small muted">
+        <a href={reference.attribution.coingecko.url}>{reference.attribution.coingecko.label}</a> · <a href={reference.attribution.geckoTerminal.url}>{reference.attribution.geckoTerminal.label}</a> · snapshot <span className="mono">{shortHash(reference.snapshotHash)}</span>
+        {reference.attestation ? <> · <a href={reference.attestation.explorerUrl}>devnet reference Memo</a></> : null}
+      </p>
     </section>
   );
 }
@@ -74,6 +132,8 @@ export default async function VerdictDetailPage({ params }: PageProps) {
           <p className="muted">Not yet attested on devnet. Run <span className="mono">npm run attest</span>.</p>
         )}
       </section>
+
+      {verdict.coinGeckoReference ? <CoinGeckoReferencePanel reference={verdict.coinGeckoReference} /> : null}
 
       <div className="grid-2">
         <VenueCard venue={verdict.venues.kalshi} />

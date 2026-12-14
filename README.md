@@ -8,6 +8,44 @@ Liquified Guard checks whether a Kalshi event and a Polymarket event are really 
 
 Built during the Solana Perps & Prediction Markets hackathon (Dec 2026). Read-only: no orders, no funded mainnet wallet, no trading transaction construction, devnet evidence only.
 
+## Built 14-15 Dec 2026: CoinGecko Reference Check
+
+CoinGecko Reference Check is a separate reference panel added after the Dec 1-7 MVP. It applies only to the five BTC/ETH price-threshold pairs (`liq_btc_100k_2026`, `liq_btc_150k_2026`, `liq_btc_200k_2026`, `liq_eth_4k_2026`, `liq_eth_5k_2026`). It sits beside those verdicts in the UI and as the additive `coinGeckoReference` field in `/api/verdicts`; it never changes ROUTE/REFUSE, never becomes part of verdict evidence, and never combines or blends venue prices.
+
+The panel shows:
+
+- CoinGecko spot price, 24h high/low, and high since Jan 1 when the market-chart read succeeds.
+- A Solana DEX price from GeckoTerminal for cbBTC or WETH, with the pool name and DEX identifier returned by GeckoTerminal.
+- The signed distance from CoinGecko spot to each venue's registry threshold.
+- A divergence flag when spot and the Solana DEX price differ by more than `COINGECKO_REFERENCE_DIVERGENCE_PCT` (default `1` percent).
+- A resolution-source note built only from the registry resolution text already stored in this repo.
+- `Data from CoinGecko` and `GeckoTerminal` attribution links wherever the data is shown.
+
+### How Coingecko API is used
+
+The server-only adapter reads CoinGecko's public API without requiring a key: `coins/markets` for BTC/ETH spot and 24h high/low, and `coins/{id}/market_chart/range` for the optional high since Jan 1. If `COINGECKO_DEMO_API_KEY` is set, the adapter sends it as the `x-cg-demo-api-key` header; the key is never committed and `.env.example` keeps the variable empty. Responses are held in memory for at least 60 seconds (five minutes by default), HTTP 429 activates a backoff, and the checked-in `data/coingecko-reference-snapshot.json` fallback keeps the demo available when live reference reads fail.
+
+### How Solana is used
+
+GeckoTerminal API v2 reads Solana pool data for the configured wrapped assets: cbBTC for BTC pairs and WETH for ETH pairs. This is a read-only market reference, not a trade and not a venue-price input. Separately, the attestation script computes sha256 over canonical JSON of the reference snapshot and writes that hash to Solana devnet Memo with the prefix `liquified-guard:cg-ref:v1:`. `/verify` and `/api/verify/<tx-signature>` recompute current or stored snapshot hashes and compare them with Memo payloads. Solana use remains devnet-only; there is no mainnet wallet, order placement, or trading transaction construction.
+
+### Setup
+
+Copy `.env.example` if local overrides are needed. Every CoinGecko Reference Check variable is optional:
+
+```bash
+cp .env.example .env.local
+```
+
+`COINGECKO_DEMO_API_KEY` may stay empty. `COINGECKO_API_BASE` and `GECKOTERMINAL_API_BASE` are test/override endpoints, `COINGECKO_REFERENCE_CACHE_TTL_MS` defaults to five minutes but is never below 60 seconds, and `COINGECKO_REFERENCE_DIVERGENCE_PCT` defaults to `1`.
+
+### Screenshots to add before submission
+
+- [ ] BTC threshold verdict detail with the CoinGecko Reference Check panel.
+- [ ] ETH threshold verdict detail with the CoinGecko Reference Check panel.
+- [ ] `/verify` result showing a CoinGecko reference Memo match.
+- [ ] `/api/verdicts` JSON excerpt showing the additive `coinGeckoReference` field.
+
 ## What is included
 
 - Next.js App Router dashboard and public JSON API.
@@ -18,6 +56,8 @@ Built during the Solana Perps & Prediction Markets hackathon (Dec 2026). Read-on
 - sha256 evidence hashes over canonical JSON and one devnet Memo transaction per attested verdict.
 - Verification page and API that recompute stored hashes and compare them with Memo payloads.
 - A clearly labelled synthetic ROUTE fixture at `/?fixture=route`; it never appears in `/api/verdicts` and uses fictional Testcoin market data only.
+- CoinGecko/GeckoTerminal reference sidecar for the five BTC/ETH threshold pairs, with in-memory caching, 429 backoff and a checked-in snapshot fallback.
+- sha256 attestation of the CoinGecko reference snapshot using the separate devnet Memo prefix `liquified-guard:cg-ref:v1:`.
 - Fixture-backed vitest coverage; tests do not use the network.
 
 Unmapped or partially unavailable pairs are never dropped. They are shown as **REFUSE** with `NO_DATA` reasons. In particular, `liq_fed_cut_2026` is expected to remain unresolved/no-data because its Kalshi ticker does not currently resolve through Jupiter. `liq_btc_reserve_2027` is the flagship intentional mirage: creation of a formal reserve is not the same rule trigger as simply holding qualifying Bitcoin, so it must refuse.
@@ -69,6 +109,11 @@ Copy `.env.example` if needed. All variables are optional for read-only operatio
 | `LLM_API_KEY` | Enables the optional LLM rule-comparison pass |
 | `LLM_BASE_URL` | OpenAI-compatible base URL |
 | `LLM_MODEL` | OpenAI-compatible model name |
+| `COINGECKO_DEMO_API_KEY` | Optional CoinGecko demo key sent as `x-cg-demo-api-key` |
+| `COINGECKO_API_BASE` | Override CoinGecko API base URL |
+| `GECKOTERMINAL_API_BASE` | Override GeckoTerminal API v2 base URL |
+| `COINGECKO_REFERENCE_CACHE_TTL_MS` | Reference cache TTL; values below 60 seconds are raised to 60 seconds |
+| `COINGECKO_REFERENCE_DIVERGENCE_PCT` | Spot/DEX divergence flag threshold in percent; default `1` |
 
 ## Architecture
 
@@ -92,6 +137,7 @@ Important boundaries:
 - No Jupiter order endpoints are called.
 - No mainnet RPC default or mainnet wallet is used.
 - A REFUSED pair never gets a combined or blended price; venue prices remain side by side.
+- CoinGecko Reference Check data is additive reference context only. It is outside verdict evidence and never changes ROUTE/REFUSE.
 - Verdict generation is cached briefly in `.liquified-guard/verdict-cache.json` so the dashboard stays responsive despite Jupiter's unauthenticated rate limits.
 
 ## Existed before vs built during the hackathon

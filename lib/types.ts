@@ -112,7 +112,75 @@ export interface AttestationInfo {
   explorerUrl: string;
   slot?: number;
   attestedAt: string;
+  kind?: "verdict" | "coingecko-reference";
   evidence?: CanonicalEvidence;
+  referenceSnapshot?: CoinGeckoReferenceSnapshot;
+}
+
+export type ReferenceAssetId = "bitcoin" | "ethereum";
+
+export interface CoinGeckoSpotReference {
+  coingeckoId: ReferenceAssetId;
+  symbol: "BTC" | "ETH";
+  spotUsd: number | null;
+  high24hUsd: number | null;
+  low24hUsd: number | null;
+  highSinceJan1Usd: number | null;
+  lastUpdated: string | null;
+}
+
+export interface SolanaDexReference {
+  tokenSymbol: string;
+  tokenAddress: string;
+  poolAddress: string | null;
+  poolName: string | null;
+  dexId: string | null;
+  priceUsd: number | null;
+  reserveUsd: number | null;
+}
+
+export interface CoinGeckoReferenceAsset {
+  coingecko: CoinGeckoSpotReference;
+  dex: SolanaDexReference | null;
+}
+
+export interface CoinGeckoReferenceSnapshot {
+  generatedAt: string;
+  assets: Record<ReferenceAssetId, CoinGeckoReferenceAsset>;
+}
+
+export interface VenueThresholdReference {
+  venue: Venue;
+  thresholdUsd: number | null;
+  distanceUsd: number | null;
+  distancePctOfSpot: number | null;
+  resolutionText: string;
+}
+
+export interface CoinGeckoReference {
+  pairId: string;
+  assetId: ReferenceAssetId;
+  symbol: "BTC" | "ETH";
+  generatedAt: string;
+  sourceStatus: "live" | "fallback-snapshot";
+  sourceError: string | null;
+  spot: CoinGeckoSpotReference;
+  dex: SolanaDexReference | null;
+  divergencePct: number | null;
+  divergenceThresholdPct: number;
+  divergenceFlag: boolean;
+  thresholds: {
+    kalshi: VenueThresholdReference;
+    polymarket: VenueThresholdReference;
+  };
+  resolutionSourcesDiffer: boolean;
+  resolutionSourceNote: string | null;
+  snapshotHash: string;
+  attribution: {
+    coingecko: { label: "Data from CoinGecko"; url: string };
+    geckoTerminal: { label: "GeckoTerminal"; url: string };
+  };
+  attestation: AttestationInfo | null;
 }
 
 export interface GuardVerdict {
@@ -132,6 +200,7 @@ export interface GuardVerdict {
   evidenceHash: string;
   evidence: CanonicalEvidence;
   attestation: AttestationInfo | null;
+  coinGeckoReference?: CoinGeckoReference | null;
 }
 
 export interface CanonicalEvidence {

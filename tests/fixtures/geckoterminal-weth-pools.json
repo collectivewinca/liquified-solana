@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "solana_weth_pool",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "1479.6599935458",
+        "quote_token_price_usd": "57.76",
+        "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+        "name": "WETH / SOL",
+        "reserve_in_usd": "2817301.7589"
+      },
+      "relationships": {
+        "base_token": { "data": { "id": "solana_7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs", "type": "token" } },
+        "quote_token": { "data": { "id": "solana_So11111111111111111111111111111111111111112", "type": "token" } },
+        "dex": { "data": { "id": "orca", "type": "dex" } }
+      }
+    }
+  ]
+}

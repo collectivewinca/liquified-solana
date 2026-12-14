@@ -7,6 +7,7 @@ import { sortReasonsBySeverity } from "./reasons";
 import { loadRegistryEntries } from "./registry";
 import { compareVenueRules } from "./rules";
 import { canonicalJson, evidenceHash, sha256Hex } from "./hash";
+import { buildCoinGeckoReference, coinGeckoReferenceSnapshotHash, getCoinGeckoReferenceSnapshot } from "./coingecko";
 import { readAttestations, readVerdictCache, writeVerdictCache } from "./state";
 import type { CanonicalEvidence, GuardVerdict, RegistryEntry, Venue, VenueSnapshot } from "./types";
 
@@ -135,9 +136,35 @@ function isFresh(generatedAtMs: number): boolean {
   return Date.now() - generatedAtMs < CACHE_TTL_MS;
 }
 
-async function withAttestations(verdicts: GuardVerdict[]): Promise<GuardVerdict[]> {
+async function decorateVerdicts(verdicts: GuardVerdict[]): Promise<GuardVerdict[]> {
   const attestations = await readAttestations();
-  return verdicts.map((verdict) => ({ ...verdict, attestation: attestations[verdict.evidenceHash] ?? null }));
+  const referenceResult = await getCoinGeckoReferenceSnapshot();
+  const referenceHash = coinGeckoReferenceSnapshotHash(referenceResult.snapshot);
+  const storedReferenceAttestation = attestations[referenceHash];
+  const referenceAttestation = storedReferenceAttestation?.kind === "coingecko-reference" || storedReferenceAttestation?.referenceSnapshot
+    ? storedReferenceAttestation
+    : null;
+  return verdicts.map((verdict) => ({
+    ...verdict,
+    attestation: attestations[verdict.evidenceHash] ?? null,
+    coinGeckoReference: buildCoinGeckoReference({
+      entry: {
+        id: verdict.id,
+        kalshi: {
+          framing: verdict.venues.kalshi.registryFraming,
+          resolution: verdict.venues.kalshi.registryResolution
+        },
+        polymarket: {
+          framing: verdict.venues.polymarket.registryFraming,
+          resolution: verdict.venues.polymarket.registryResolution
+        }
+      },
+      snapshot: referenceResult.snapshot,
+      sourceStatus: referenceResult.sourceStatus,
+      sourceError: referenceResult.sourceError,
+      attestation: referenceAttestation
+    })
+  }));
 }
 
 function sameVerdictEvidence(left: CanonicalEvidence, right: CanonicalEvidence): boolean {
@@ -175,7 +202,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
     return {
       generatedAt: new Date(globalState.__liquifiedGuardCache.generatedAtMs).toISOString(),
       registrySource: globalState.__liquifiedGuardCache.registrySource,
-      verdicts: await withAttestations(globalState.__liquifiedGuardCache.verdicts)
+      verdicts: await decorateVerdicts(globalState.__liquifiedGuardCache.verdicts)
     };
   }
 
@@ -188,7 +215,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
         engineVersion: RULE_ENGINE_VERSION,
         verdicts: disk.verdicts
       };
-      return { ...disk, verdicts: await withAttestations(disk.verdicts) };
+      return { ...disk, verdicts: await decorateVerdicts(disk.verdicts) };
     }
   }
 
@@ -199,7 +226,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
     engineVersion: RULE_ENGINE_VERSION,
     verdicts: fresh.verdicts
   };
-  return { ...fresh, verdicts: await withAttestations(fresh.verdicts) };
+  return { ...fresh, verdicts: await decorateVerdicts(fresh.verdicts) };
 }
 
 export async function getVerdict(id: string): Promise<GuardVerdict | null> {

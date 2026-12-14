@@ -18,4 +18,8 @@ Rules for coding agents working in this repo:
 - Don't submit to the hackathon, register, or contact organizers.
 - Keep README.md, CHANGELOG.md and AGENTS.md current with each PR.
 - Preserve the output wording rule: never surface a combined or blended price for a REFUSED pair in the UI, API or documentation.
+- CoinGecko Reference Check is reference-only context for the five BTC/ETH price-threshold pairs. It must stay outside verdict evidence and must never change ROUTE/REFUSE or blend venue prices.
+- CoinGecko and GeckoTerminal reads are server-side, keyless by default, cached for at least 60 seconds, backed off after HTTP 429, and covered by the checked-in fallback snapshot. Never commit API keys.
+- CoinGecko reference snapshot Memos use only Solana devnet and the `liquified-guard:cg-ref:v1:` prefix.
+- CLI scripts that import server-only modules must keep the `node --conditions=react-server --import tsx` launcher used in `package.json`.
 - Before finishing a change, run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` when the app or dependencies changed.

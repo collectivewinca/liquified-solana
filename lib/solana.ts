@@ -10,14 +10,22 @@ import {
 import bs58 from "bs58";
 import { readFile, writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { coinGeckoReferenceSnapshotHash } from "./coingecko";
 import { evidenceHash } from "./hash";
 import { readAttestations, stateDir, writeAttestations } from "./state";
-import type { AttestationInfo, GuardVerdict } from "./types";
+import type { AttestationInfo, CoinGeckoReferenceSnapshot, GuardVerdict } from "./types";
 
 export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MEMO_PREFIX = "liquified-guard:v1:";
+export const COINGECKO_REFERENCE_MEMO_PREFIX = "liquified-guard:cg-ref:v1:";
+
+export interface MemoPayload {
+  kind: "verdict" | "coingecko-reference";
+  hash: string;
+  text: string;
+}
 
 export function solanaConnection(): Connection {
   return new Connection(process.env.SOLANA_RPC_URL || DEFAULT_RPC, "confirmed");
@@ -47,12 +55,24 @@ export function memoTextForHash(hash: string): string {
   return `${MEMO_PREFIX}${hash}`;
 }
 
-function memoInstruction(hash: string, signer: PublicKey): TransactionInstruction {
+export function coinGeckoReferenceMemoTextForHash(hash: string): string {
+  return `${COINGECKO_REFERENCE_MEMO_PREFIX}${hash}`;
+}
+
+function memoInstructionText(text: string, signer: PublicKey): TransactionInstruction {
   return new TransactionInstruction({
     keys: [{ pubkey: signer, isSigner: true, isWritable: false }],
     programId: MEMO_PROGRAM_ID,
-    data: Buffer.from(memoTextForHash(hash), "utf8")
+    data: Buffer.from(text, "utf8")
   });
+}
+
+function memoInstruction(hash: string, signer: PublicKey): TransactionInstruction {
+  return memoInstructionText(memoTextForHash(hash), signer);
+}
+
+function coinGeckoReferenceMemoInstruction(hash: string, signer: PublicKey): TransactionInstruction {
+  return memoInstructionText(coinGeckoReferenceMemoTextForHash(hash), signer);
 }
 
 export function explorerTxUrl(signature: string): string {
@@ -106,6 +126,7 @@ export async function attestVerdicts(verdicts: GuardVerdict[]): Promise<{ total:
       signature,
       explorerUrl: explorerTxUrl(signature),
       attestedAt: new Date().toISOString(),
+      kind: "verdict",
       evidence: verdict.evidence
     };
     existing[verdict.evidenceHash] = info;
@@ -113,6 +134,32 @@ export async function attestVerdicts(verdicts: GuardVerdict[]): Promise<{ total:
     await writeAttestations(existing);
   }
   return { total: verdicts.length, skipped: verdicts.length - missing.length, attested: missing.length, results };
+}
+
+export async function attestCoinGeckoReferenceSnapshot(snapshot: CoinGeckoReferenceSnapshot): Promise<{ skipped: boolean; hash: string; result: AttestationInfo | null }> {
+  const hash = coinGeckoReferenceSnapshotHash(snapshot);
+  const existing = await readAttestations();
+  const prior = existing[hash];
+  if (prior?.kind === "coingecko-reference" || prior?.referenceSnapshot) {
+    return { skipped: true, hash, result: prior };
+  }
+
+  const connection = solanaConnection();
+  await assertDevnetConnection(connection);
+  const signer = await loadOrCreateSigner();
+  await ensureDevnetBalance(connection, signer, 1);
+  const transaction = new Transaction().add(coinGeckoReferenceMemoInstruction(hash, signer.publicKey));
+  const signature = await sendAndConfirmTransaction(connection, transaction, [signer], { commitment: "confirmed" });
+  const info: AttestationInfo = {
+    signature,
+    explorerUrl: explorerTxUrl(signature),
+    attestedAt: new Date().toISOString(),
+    kind: "coingecko-reference",
+    referenceSnapshot: snapshot
+  };
+  existing[hash] = info;
+  await writeAttestations(existing);
+  return { skipped: false, hash, result: info };
 }
 
 function instructionDataBytes(data: unknown): Buffer | null {
@@ -130,14 +177,24 @@ function instructionDataBytes(data: unknown): Buffer | null {
   return null;
 }
 
-export async function readMemoHashes(signature: string): Promise<string[]> {
+function memoPayloadForText(text: string): MemoPayload | null {
+  if (text.startsWith(MEMO_PREFIX)) {
+    return { kind: "verdict", hash: text.slice(MEMO_PREFIX.length), text };
+  }
+  if (text.startsWith(COINGECKO_REFERENCE_MEMO_PREFIX)) {
+    return { kind: "coingecko-reference", hash: text.slice(COINGECKO_REFERENCE_MEMO_PREFIX.length), text };
+  }
+  return null;
+}
+
+export async function readMemoPayloads(signature: string): Promise<MemoPayload[]> {
   const connection = solanaConnection();
   const tx = await connection.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
   if (!tx || tx.meta?.err) return [];
   const message = tx.transaction.message as unknown as Record<string, unknown>;
   const staticKeys = (message.staticAccountKeys ?? message.accountKeys ?? []) as PublicKey[];
   const instructions = (message.compiledInstructions ?? message.instructions ?? []) as Array<Record<string, unknown>>;
-  const hashes: string[] = [];
+  const payloads: MemoPayload[] = [];
   for (const instruction of instructions) {
     let programId: PublicKey | undefined;
     if (typeof instruction.programIdIndex === "number") programId = staticKeys[instruction.programIdIndex];
@@ -145,24 +202,34 @@ export async function readMemoHashes(signature: string): Promise<string[]> {
     if (!programId?.equals(MEMO_PROGRAM_ID)) continue;
     const bytes = instructionDataBytes(instruction.data);
     if (!bytes) continue;
-    const text = bytes.toString("utf8");
-    if (text.startsWith(MEMO_PREFIX)) hashes.push(text.slice(MEMO_PREFIX.length));
+    const payload = memoPayloadForText(bytes.toString("utf8"));
+    if (payload) payloads.push(payload);
   }
-  return hashes;
+  return payloads;
 }
 
-export async function verifySignature(signature: string, verdicts: GuardVerdict[]) {
-  const memoHashes = await readMemoHashes(signature);
-  const recomputed = verdicts.map((verdict) => ({
+export async function readMemoHashes(signature: string): Promise<string[]> {
+  return (await readMemoPayloads(signature)).filter((payload) => payload.kind === "verdict").map((payload) => payload.hash);
+}
+
+export function verifyMemoPayloads(input: {
+  signature: string;
+  payloads: MemoPayload[];
+  verdicts: GuardVerdict[];
+  referenceSnapshot?: CoinGeckoReferenceSnapshot | null;
+  attestations: Record<string, AttestationInfo>;
+}) {
+  const memoHashes = input.payloads.filter((payload) => payload.kind === "verdict").map((payload) => payload.hash);
+  const referenceMemoHashes = input.payloads.filter((payload) => payload.kind === "coingecko-reference").map((payload) => payload.hash);
+  const recomputed = input.verdicts.map((verdict) => ({
     verdictId: verdict.id,
     evidenceHash: verdict.evidenceHash,
     recomputedHash: evidenceHash(verdict.evidence),
     verdict: verdict.verdict,
     source: "current"
   }));
-  const attestations = await readAttestations();
-  const historical = Object.values(attestations)
-    .filter((item) => item.signature === signature && item.evidence)
+  const historical = Object.values(input.attestations)
+    .filter((item) => item.signature === input.signature && item.evidence && item.kind !== "coingecko-reference")
     .map((item) => ({
       verdictId: item.evidence!.pairId,
       evidenceHash: item.evidence ? evidenceHash(item.evidence) : "",
@@ -174,12 +241,39 @@ export async function verifySignature(signature: string, verdicts: GuardVerdict[
     all.findIndex((other) => other.verdictId === item.verdictId && other.recomputedHash === item.recomputedHash) === index
   );
   const matches = candidates.filter((item) => memoHashes.includes(item.recomputedHash));
+
+  const currentReference = input.referenceSnapshot
+    ? [{
+        referenceSnapshotHash: coinGeckoReferenceSnapshotHash(input.referenceSnapshot),
+        recomputedHash: coinGeckoReferenceSnapshotHash(input.referenceSnapshot),
+        source: "current"
+      }]
+    : [];
+  const historicalReference = Object.values(input.attestations)
+    .filter((item) => item.signature === input.signature && item.referenceSnapshot)
+    .map((item) => ({
+      referenceSnapshotHash: coinGeckoReferenceSnapshotHash(item.referenceSnapshot!),
+      recomputedHash: coinGeckoReferenceSnapshotHash(item.referenceSnapshot!),
+      source: "stored-attestation"
+    }));
+  const referenceCandidates = [...currentReference, ...historicalReference].filter((item, index, all) =>
+    all.findIndex((other) => other.recomputedHash === item.recomputedHash) === index
+  );
+  const referenceMatches = referenceCandidates.filter((item) => referenceMemoHashes.includes(item.recomputedHash));
+
   return {
-    signature,
-    explorerUrl: explorerTxUrl(signature),
+    signature: input.signature,
+    explorerUrl: explorerTxUrl(input.signature),
     memoHashes,
-    status: matches.length ? "match" : memoHashes.length ? "no-match" : "not-found",
+    referenceMemoHashes,
+    status: matches.length || referenceMatches.length ? "match" : input.payloads.length ? "no-match" : "not-found",
     matches,
+    referenceMatches,
     checkedAt: new Date().toISOString()
   };
+}
+
+export async function verifySignature(signature: string, verdicts: GuardVerdict[], referenceSnapshot?: CoinGeckoReferenceSnapshot | null) {
+  const [payloads, attestations] = await Promise.all([readMemoPayloads(signature), readAttestations()]);
+  return verifyMemoPayloads({ signature, payloads, verdicts, referenceSnapshot, attestations });
 }
