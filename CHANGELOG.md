@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 2026-12-14: Added the separate CoinGecko Reference Check for the five BTC/ETH price-threshold pairs: server-side CoinGecko and GeckoTerminal adapters, 60-second-minimum cache, 429 backoff, checked-in fallback snapshot, threshold-distance and divergence display, additive `coinGeckoReference` API field, fixture-backed tests, and devnet Memo attestation/verification for the reference snapshot under `liquified-guard:cg-ref:v1:`.
+
 - 2026-12-07: Added the deployed demo URL and noted that all verdicts are attested on devnet.
 - 2026-12-07: Addressed product-owner review: added the synthetic ROUTE fixture, fixed candle-interval threshold parsing and resolver extraction, severity-ranked reasons, labelled refused spreads as not comparable, documented ownership/licensing/demo verification, aligned production startup, and added verdict-cache warm-up.
 - 2026-12-07: Built the Liquified Guard MVP: Next.js dashboard and verdict API, Jupiter adapter, canonical registry fallback, Jupiter ID mapping, deterministic rule comparison, spread/liquidity scoring, fixture-backed tests, devnet Memo attestation CLI, verification view, Linux deployment guide and Dockerfile.

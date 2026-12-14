@@ -10,15 +10,16 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "attest": "tsx scripts/attest.ts",
-    "warm-cache": "tsx scripts/warm-cache.ts"
+    "attest": "node --conditions=react-server --import tsx scripts/attest.ts",
+    "warm-cache": "node --conditions=react-server --import tsx scripts/warm-cache.ts"
   },
   "dependencies": {
     "@solana/web3.js": "1.99.0",
     "bs58": "^6.0.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

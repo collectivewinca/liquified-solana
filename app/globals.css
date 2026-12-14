@@ -98,6 +98,8 @@ tr:last-child td { border-bottom: 0; }
 .reasons { margin: 0; padding-left: 1.2rem; }
 .reasons li { margin: 0.45rem 0; }
 .stats { display: grid; gap: 0.8rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 1rem 0; }
+.reference-panel { margin-bottom: 1rem; }
+.reference-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem; }
 .stat b { display: block; font-size: 1.25rem; margin-top: 0.25rem; }
 .stat span { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; }

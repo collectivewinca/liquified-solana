@@ -1,0 +1,20 @@
+[
+  {
+    "id": "bitcoin",
+    "symbol": "btc",
+    "name": "Bitcoin",
+    "current_price": 47243,
+    "high_24h": 48627,
+    "low_24h": 47134,
+    "last_updated": "2026-12-14T07:30:50.000Z"
+  },
+  {
+    "id": "ethereum",
+    "symbol": "eth",
+    "name": "Ethereum",
+    "current_price": 1478.4,
+    "high_24h": 1492.59,
+    "low_24h": 1457.7,
+    "last_updated": "2026-12-14T07:30:50.000Z"
+  }
+]

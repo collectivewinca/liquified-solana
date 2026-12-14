@@ -1,3 +1,4 @@
+import { getCoinGeckoReferenceSnapshot } from "@/lib/coingecko";
 import { getVerdicts } from "@/lib/guard";
 import { verifySignature } from "@/lib/solana";
 
@@ -15,7 +16,8 @@ export default async function VerifyPage({ searchParams }: PageProps) {
   if (tx) {
     try {
       const verdicts = await getVerdicts();
-      verification = await verifySignature(tx, verdicts.verdicts);
+      const reference = await getCoinGeckoReferenceSnapshot();
+      verification = await verifySignature(tx, verdicts.verdicts, reference.snapshot);
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
     }
@@ -38,11 +40,17 @@ export default async function VerifyPage({ searchParams }: PageProps) {
         <section className="panel panel-pad" style={{ marginTop: "1rem" }}>
           <h2>Result: {verification.status}</h2>
           <p><a href={verification.explorerUrl}>Open transaction in Solana Explorer</a></p>
-          <h3>Memo hashes</h3>
+          <h3>Verdict Memo hashes</h3>
           {verification.memoHashes.length ? (
             <ul>{verification.memoHashes.map((hash) => <li className="mono" key={hash}>{hash}</li>)}</ul>
           ) : (
-            <p className="muted">No Liquified Guard Memo payload found.</p>
+            <p className="muted">No verdict Memo payload found.</p>
+          )}
+          <h3>CoinGecko reference Memo hashes</h3>
+          {verification.referenceMemoHashes.length ? (
+            <ul>{verification.referenceMemoHashes.map((hash) => <li className="mono" key={hash}>{hash}</li>)}</ul>
+          ) : (
+            <p className="muted">No CoinGecko reference Memo payload found.</p>
           )}
           <h3>Matches</h3>
           {verification.matches.length ? (
@@ -55,6 +63,18 @@ export default async function VerifyPage({ searchParams }: PageProps) {
             </ul>
           ) : (
             <p className="muted">No stored verdict hash matches this transaction.</p>
+          )}
+          <h3>Reference snapshot matches</h3>
+          {verification.referenceMatches.length ? (
+            <ul>
+              {verification.referenceMatches.map((match) => (
+                <li key={match.recomputedHash}>
+                  CoinGecko reference snapshot: <span className="mono">{match.recomputedHash}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No current or stored CoinGecko reference snapshot hash matches this transaction.</p>
           )}
         </section>
       ) : null}

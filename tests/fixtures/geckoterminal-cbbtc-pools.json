@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "solana_pool_low_liquidity",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "47000.1",
+        "quote_token_price_usd": "1.0",
+        "address": "poolLowLiquidity111111111111111111111111111",
+        "name": "cbBTC / USDC",
+        "reserve_in_usd": "1000"
+      },
+      "relationships": {
+        "base_token": { "data": { "id": "solana_cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij", "type": "token" } },
+        "quote_token": { "data": { "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "type": "token" } },
+        "dex": { "data": { "id": "orca", "type": "dex" } }
+      }
+    },
+    {
+      "id": "solana_pool_high_liquidity",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "47227.5405297641",
+        "quote_token_price_usd": "1.0002",
+        "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+        "name": "cbBTC / USDC",
+        "reserve_in_usd": "2822648.4637"
+      },
+      "relationships": {
+        "base_token": { "data": { "id": "solana_cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij", "type": "token" } },
+        "quote_token": { "data": { "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "type": "token" } },
+        "dex": { "data": { "id": "orca", "type": "dex" } }
+      }
+    }
+  ]
+}
