@@ -1,11 +1,11 @@
-import { getCoinGeckoReferenceSnapshot } from "../lib/coingecko";
 import { loadEnvFiles } from "../lib/env";
 import { getVerdicts } from "../lib/guard";
 import { attestCoinGeckoReferenceSnapshot, attestVerdicts } from "../lib/solana";
+import { referenceSnapshotForAttestation } from "../lib/reference-state";
 
 await loadEnvFiles();
-const result = await getVerdicts({ refresh: true });
-const reference = await getCoinGeckoReferenceSnapshot();
+const result = await getVerdicts({ refresh: true, persistReferenceSnapshot: false, includeCoinGeckoReference: false });
+const reference = await referenceSnapshotForAttestation();
 const attestation = await attestVerdicts(result.verdicts);
 const referenceAttestation = await attestCoinGeckoReferenceSnapshot(reference.snapshot);
 console.log(
