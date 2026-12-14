@@ -17,6 +17,7 @@ export const GECKOTERMINAL_API_BASE = "https://api.geckoterminal.com/api/v2";
 export const MIN_REFERENCE_CACHE_TTL_MS = 60_000;
 export const DEFAULT_REFERENCE_CACHE_TTL_MS = 5 * 60_000;
 export const DEFAULT_REFERENCE_BACKOFF_MS = 60_000;
+export const DEFAULT_REFERENCE_TIMEOUT_MS = 10_000;
 export const DEFAULT_DIVERGENCE_PCT = 1;
 export const COINGECKO_ATTRIBUTION = { label: "Data from CoinGecko", url: "https://www.coingecko.com/" } as const;
 export const GECKOTERMINAL_ATTRIBUTION = { label: "GeckoTerminal", url: "https://www.geckoterminal.com/" } as const;
@@ -268,6 +269,7 @@ export interface ReferenceClientOptions {
   fetcher?: FetchLike;
   cacheTtlMs?: number;
   backoffMs?: number;
+  timeoutMs?: number;
   coingeckoBaseUrl?: string;
   geckoTerminalBaseUrl?: string;
   now?: () => number;
@@ -277,6 +279,7 @@ export class CoinGeckoReferenceClient {
   private readonly fetcher: FetchLike;
   private readonly cacheTtlMs: number;
   private readonly backoffMs: number;
+  private readonly timeoutMs: number;
   private readonly coingeckoBaseUrl: string;
   private readonly geckoTerminalBaseUrl: string;
   private readonly now: () => number;
@@ -291,6 +294,7 @@ export class CoinGeckoReferenceClient {
     const defaultTtl = Number.isFinite(configuredTtl) && configuredTtl > 0 ? configuredTtl : DEFAULT_REFERENCE_CACHE_TTL_MS;
     this.cacheTtlMs = Math.max(MIN_REFERENCE_CACHE_TTL_MS, options.cacheTtlMs ?? defaultTtl);
     this.backoffMs = options.backoffMs ?? DEFAULT_REFERENCE_BACKOFF_MS;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_REFERENCE_TIMEOUT_MS;
     this.coingeckoBaseUrl = options.coingeckoBaseUrl ?? process.env.COINGECKO_API_BASE ?? COINGECKO_API_BASE;
     this.geckoTerminalBaseUrl = options.geckoTerminalBaseUrl ?? process.env.GECKOTERMINAL_API_BASE ?? GECKOTERMINAL_API_BASE;
     this.now = options.now ?? Date.now;
@@ -307,7 +311,7 @@ export class CoinGeckoReferenceClient {
     if (service === "coingecko" && process.env.COINGECKO_DEMO_API_KEY) {
       headers["x-cg-demo-api-key"] = process.env.COINGECKO_DEMO_API_KEY;
     }
-    const response = await this.fetcher(url, { headers, cache: "no-store" });
+    const response = await this.fetcher(url, { headers, cache: "no-store", signal: AbortSignal.timeout(this.timeoutMs) });
     if (response.status === 429) {
       this.backoffUntil[service] = this.now() + this.backoffMs;
       throw new ReferenceApiError(`${service} returned HTTP 429`, 429, service);

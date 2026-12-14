@@ -80,6 +80,16 @@ describe("reference client cache, backoff and fallback", () => {
     expect(counter.count).toBe(10);
   });
 
+  it("times out stalled provider reads", async () => {
+    const fetcher = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      return await new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+      });
+    }) as typeof fetch;
+    const client = new CoinGeckoReferenceClient({ fetcher, timeoutMs: 5 });
+    await expect(client.fetchSnapshot()).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   it("sends an optional demo key only to CoinGecko", async () => {
     process.env.COINGECKO_DEMO_API_KEY = "test-demo-key";
     const counter = { count: 0 };
