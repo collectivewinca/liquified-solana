@@ -15,7 +15,8 @@ import {
   hasDivergence,
   parseCoinGeckoMarketChartHigh,
   parseCoinGeckoMarkets,
-  parseGeckoTerminalPools
+  parseGeckoTerminalPools,
+  selectCoinGeckoReferenceAttestation
 } from "../lib/coingecko";
 import { registryEntriesFromSnapshot } from "../lib/registry";
 import marketsFixture from "./fixtures/coingecko-markets.json";
@@ -204,6 +205,49 @@ describe("price-threshold reference math", () => {
 
     const election = entries.find((item) => item.id === "liq_election_2028_vance");
     expect(buildCoinGeckoReference({ entry: election!, snapshot: fallbackCoinGeckoReferenceSnapshot(), sourceStatus: "live" })).toBeNull();
+  });
+
+
+  it("marks attested snapshots as current or latest fallback", () => {
+    const entry = registryEntriesFromSnapshot().find((item) => item.id === "liq_btc_100k_2026")!;
+    const snapshot = fallbackCoinGeckoReferenceSnapshot();
+    const exactAttestation = {
+      signature: "exact-signature",
+      explorerUrl: "https://explorer.solana.com/tx/exact-signature?cluster=devnet",
+      attestedAt: "2026-12-14T08:00:00.000Z",
+      kind: "coingecko-reference" as const,
+      referenceSnapshot: snapshot
+    };
+    const current = buildCoinGeckoReference({ entry, snapshot, sourceStatus: "live", attestation: exactAttestation });
+    expect(current?.attestationSnapshotStatus).toBe("current");
+
+    const latestAttestation = {
+      ...exactAttestation,
+      referenceSnapshot: { ...snapshot, generatedAt: "2026-12-14T07:00:00.000Z" }
+    };
+    const latest = buildCoinGeckoReference({ entry, snapshot, sourceStatus: "live", attestation: latestAttestation });
+    expect(latest?.attestationSnapshotStatus).toBe("latest");
+  });
+
+  it("selects the exact persisted-snapshot attestation before falling back to the latest reference attestation", () => {
+    const snapshot = fallbackCoinGeckoReferenceSnapshot();
+    const exactHash = coinGeckoReferenceSnapshotHash(snapshot);
+    const older = {
+      signature: "older-signature",
+      explorerUrl: "https://explorer.solana.com/tx/older-signature?cluster=devnet",
+      attestedAt: "2026-12-14T08:00:00.000Z",
+      kind: "coingecko-reference" as const,
+      referenceSnapshot: { ...snapshot, generatedAt: "2026-12-14T07:00:00.000Z" }
+    };
+    const exact = {
+      signature: "exact-signature",
+      explorerUrl: "https://explorer.solana.com/tx/exact-signature?cluster=devnet",
+      attestedAt: "2026-12-14T07:30:00.000Z",
+      kind: "coingecko-reference" as const,
+      referenceSnapshot: snapshot
+    };
+    expect(selectCoinGeckoReferenceAttestation({ [exactHash]: exact, stale: older }, snapshot)?.signature).toBe("exact-signature");
+    expect(selectCoinGeckoReferenceAttestation({ stale: older }, { ...snapshot, generatedAt: "2026-12-14T09:00:00.000Z" })?.signature).toBe("older-signature");
   });
 
   it("hashes the canonical snapshot deterministically", () => {

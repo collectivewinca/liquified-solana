@@ -1,6 +1,5 @@
-import { getCoinGeckoReferenceSnapshot } from "@/lib/coingecko";
-import { getVerdicts } from "@/lib/guard";
 import { verifySignature } from "@/lib/solana";
+import { readReferenceSnapshot, readVerdictCache } from "@/lib/state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,9 +14,8 @@ export default async function VerifyPage({ searchParams }: PageProps) {
   let error: string | null = null;
   if (tx) {
     try {
-      const verdicts = await getVerdicts();
-      const reference = await getCoinGeckoReferenceSnapshot();
-      verification = await verifySignature(tx, verdicts.verdicts, reference.snapshot);
+      const [verdictCache, referenceSnapshot] = await Promise.all([readVerdictCache(), readReferenceSnapshot()]);
+      verification = await verifySignature(tx, verdictCache?.verdicts ?? [], referenceSnapshot);
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
     }
@@ -42,13 +40,13 @@ export default async function VerifyPage({ searchParams }: PageProps) {
           <p><a href={verification.explorerUrl}>Open transaction in Solana Explorer</a></p>
           <h3>Verdict Memo hashes</h3>
           {verification.memoHashes.length ? (
-            <ul>{verification.memoHashes.map((hash) => <li className="mono" key={hash}>{hash}</li>)}</ul>
+            <ul>{verification.memoHashes.map((hash) => <li className="mono hash-text" key={hash}>{hash}</li>)}</ul>
           ) : (
             <p className="muted">No verdict Memo payload found.</p>
           )}
           <h3>CoinGecko reference Memo hashes</h3>
           {verification.referenceMemoHashes.length ? (
-            <ul>{verification.referenceMemoHashes.map((hash) => <li className="mono" key={hash}>{hash}</li>)}</ul>
+            <ul>{verification.referenceMemoHashes.map((hash) => <li className="mono hash-text" key={hash}>{hash}</li>)}</ul>
           ) : (
             <p className="muted">No CoinGecko reference Memo payload found.</p>
           )}
@@ -57,7 +55,7 @@ export default async function VerifyPage({ searchParams }: PageProps) {
             <ul>
               {verification.matches.map((match) => (
                 <li key={match.verdictId}>
-                  {match.verdictId}: <span className="mono">{match.recomputedHash}</span>
+                  {match.verdictId}: <span className="mono hash-text">{match.recomputedHash}</span>
                 </li>
               ))}
             </ul>
@@ -69,7 +67,7 @@ export default async function VerifyPage({ searchParams }: PageProps) {
             <ul>
               {verification.referenceMatches.map((match) => (
                 <li key={match.recomputedHash}>
-                  CoinGecko reference snapshot: <span className="mono">{match.recomputedHash}</span>
+                  CoinGecko reference snapshot: <span className="mono hash-text">{match.recomputedHash}</span>
                 </li>
               ))}
             </ul>

@@ -7,8 +7,8 @@ import { sortReasonsBySeverity } from "./reasons";
 import { loadRegistryEntries } from "./registry";
 import { compareVenueRules } from "./rules";
 import { canonicalJson, evidenceHash, sha256Hex } from "./hash";
-import { buildCoinGeckoReference, coinGeckoReferenceSnapshotHash, getCoinGeckoReferenceSnapshot } from "./coingecko";
-import { readAttestations, readVerdictCache, writeVerdictCache } from "./state";
+import { buildCoinGeckoReference, getCoinGeckoReferenceSnapshot, selectCoinGeckoReferenceAttestation } from "./coingecko";
+import { readAttestations, readReferenceSnapshot, readVerdictCache, writeReferenceSnapshotIfChanged, writeVerdictCache } from "./state";
 import type { CanonicalEvidence, GuardVerdict, RegistryEntry, Venue, VenueSnapshot } from "./types";
 
 const CACHE_TTL_MS = Number(process.env.VERDICT_CACHE_TTL_MS || 10 * 60 * 1000);
@@ -136,14 +136,22 @@ function isFresh(generatedAtMs: number): boolean {
   return Date.now() - generatedAtMs < CACHE_TTL_MS;
 }
 
-async function decorateVerdicts(verdicts: GuardVerdict[]): Promise<GuardVerdict[]> {
+async function decorateVerdicts(
+  verdicts: GuardVerdict[],
+  options: { persistReferenceSnapshot?: boolean; includeCoinGeckoReference?: boolean } = {}
+): Promise<GuardVerdict[]> {
   const attestations = await readAttestations();
+  if (options.includeCoinGeckoReference === false) {
+    return verdicts.map((verdict) => ({
+      ...verdict,
+      attestation: attestations[verdict.evidenceHash] ?? null,
+      coinGeckoReference: null
+    }));
+  }
   const referenceResult = await getCoinGeckoReferenceSnapshot();
-  const referenceHash = coinGeckoReferenceSnapshotHash(referenceResult.snapshot);
-  const storedReferenceAttestation = attestations[referenceHash];
-  const referenceAttestation = storedReferenceAttestation?.kind === "coingecko-reference" || storedReferenceAttestation?.referenceSnapshot
-    ? storedReferenceAttestation
-    : null;
+  if (options.persistReferenceSnapshot !== false) await writeReferenceSnapshotIfChanged(referenceResult.snapshot);
+  const persistedSnapshot = (await readReferenceSnapshot()) ?? referenceResult.snapshot;
+  const referenceAttestation = selectCoinGeckoReferenceAttestation(attestations, persistedSnapshot);
   return verdicts.map((verdict) => ({
     ...verdict,
     attestation: attestations[verdict.evidenceHash] ?? null,
@@ -192,7 +200,7 @@ export async function computeVerdicts(): Promise<{ generatedAt: string; registry
   return cache;
 }
 
-export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<{ generatedAt: string; registrySource: string; verdicts: GuardVerdict[] }> {
+export async function getVerdicts(options: { refresh?: boolean; persistReferenceSnapshot?: boolean; includeCoinGeckoReference?: boolean } = {}): Promise<{ generatedAt: string; registrySource: string; verdicts: GuardVerdict[] }> {
   if (
     !options.refresh &&
     globalState.__liquifiedGuardCache &&
@@ -202,7 +210,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
     return {
       generatedAt: new Date(globalState.__liquifiedGuardCache.generatedAtMs).toISOString(),
       registrySource: globalState.__liquifiedGuardCache.registrySource,
-      verdicts: await decorateVerdicts(globalState.__liquifiedGuardCache.verdicts)
+      verdicts: await decorateVerdicts(globalState.__liquifiedGuardCache.verdicts, options)
     };
   }
 
@@ -215,7 +223,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
         engineVersion: RULE_ENGINE_VERSION,
         verdicts: disk.verdicts
       };
-      return { ...disk, verdicts: await decorateVerdicts(disk.verdicts) };
+      return { ...disk, verdicts: await decorateVerdicts(disk.verdicts, options) };
     }
   }
 
@@ -226,7 +234,7 @@ export async function getVerdicts(options: { refresh?: boolean } = {}): Promise<
     engineVersion: RULE_ENGINE_VERSION,
     verdicts: fresh.verdicts
   };
-  return { ...fresh, verdicts: await decorateVerdicts(fresh.verdicts) };
+  return { ...fresh, verdicts: await decorateVerdicts(fresh.verdicts, options) };
 }
 
 export async function getVerdict(id: string): Promise<GuardVerdict | null> {

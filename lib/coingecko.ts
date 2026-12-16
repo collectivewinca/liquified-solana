@@ -181,6 +181,25 @@ export function coinGeckoReferenceSnapshotHash(snapshot: CoinGeckoReferenceSnaps
   return sha256Hex(canonicalJson(snapshot));
 }
 
+export function isCoinGeckoReferenceAttestation(attestation: AttestationInfo | null | undefined): boolean {
+  return attestation?.kind === "coingecko-reference" || Boolean(attestation?.referenceSnapshot);
+}
+
+export function latestCoinGeckoReferenceAttestation(attestations: Record<string, AttestationInfo>): AttestationInfo | null {
+  return Object.values(attestations)
+    .filter(isCoinGeckoReferenceAttestation)
+    .sort((left, right) => Date.parse(right.attestedAt) - Date.parse(left.attestedAt))[0] ?? null;
+}
+
+export function selectCoinGeckoReferenceAttestation(
+  attestations: Record<string, AttestationInfo>,
+  persistedSnapshot: CoinGeckoReferenceSnapshot
+): AttestationInfo | null {
+  const exact = attestations[coinGeckoReferenceSnapshotHash(persistedSnapshot)];
+  if (isCoinGeckoReferenceAttestation(exact)) return exact;
+  return latestCoinGeckoReferenceAttestation(attestations);
+}
+
 export function fallbackCoinGeckoReferenceSnapshot(): CoinGeckoReferenceSnapshot {
   return fallbackSnapshotJson as unknown as CoinGeckoReferenceSnapshot;
 }
@@ -231,6 +250,13 @@ export function buildCoinGeckoReference(input: {
   const kalshiResolution = input.entry.kalshi?.resolution ?? "";
   const polymarketResolution = input.entry.polymarket?.resolution ?? "";
   const sourcesDiffer = normalizeResolutionText(kalshiResolution) !== normalizeResolutionText(polymarketResolution);
+  const snapshotHash = coinGeckoReferenceSnapshotHash(input.snapshot);
+  const attestation = input.attestation ?? null;
+  const attestationSnapshotStatus = !attestation
+    ? null
+    : attestation.referenceSnapshot && coinGeckoReferenceSnapshotHash(attestation.referenceSnapshot) === snapshotHash
+      ? "current"
+      : "latest";
   return {
     pairId: input.entry.id,
     assetId,
@@ -251,12 +277,13 @@ export function buildCoinGeckoReference(input: {
     resolutionSourceNote: sourcesDiffer
       ? `Resolution sources differ in the registry. Kalshi: ${kalshiResolution}. Polymarket: ${polymarketResolution}.`
       : null,
-    snapshotHash: coinGeckoReferenceSnapshotHash(input.snapshot),
+    snapshotHash,
     attribution: {
       coingecko: COINGECKO_ATTRIBUTION,
       geckoTerminal: GECKOTERMINAL_ATTRIBUTION
     },
-    attestation: input.attestation ?? null
+    attestation,
+    attestationSnapshotStatus
   };
 }
 
